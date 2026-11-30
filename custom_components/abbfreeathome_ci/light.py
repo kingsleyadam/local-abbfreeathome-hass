@@ -13,6 +13,8 @@ from abbfreeathome.channels.virtual.virtual_dimming_actuator import (
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
     ATTR_COLOR_TEMP_KELVIN,
+    DEFAULT_MAX_KELVIN,
+    DEFAULT_MIN_KELVIN,
     ColorMode,
     LightEntity,
     LightEntityDescription,
@@ -138,19 +140,39 @@ class FreeAtHomeLightEntity(FreeAtHomeEntity, LightEntity):
             return 0
         return value_to_brightness(BRIGHTNESS_SCALE, self._channel.brightness)
 
+    def _color_temperature_bounds(self) -> tuple[int, int] | None:
+        """Return the warmest and coolest color temperature in Kelvin.
+
+        Return None for a light without a color temperature, and when the
+        bounds are unknown or the warmest is not below the coolest.
+        """
+        if not hasattr(self._channel, "color_temperature"):
+            return None
+        warmest = self._channel.color_temperature_warmest
+        coolest = self._channel.color_temperature_coolest
+        if warmest is None or coolest is None or warmest >= coolest:
+            return None
+        return warmest, coolest
+
     @property
     def color_temp_kelvin(self) -> int | None:
         """Return the color temperature in Kelvin."""
-        if not hasattr(self._channel, "color_temperature"):
+        bounds = self._color_temperature_bounds()
+        if bounds is None or self._channel.color_temperature is None:
             return None
-        color_temperature = self._channel.color_temperature
-        warmest = self._channel.color_temperature_warmest
-        coolest = self._channel.color_temperature_coolest
+        return round(map_range(self._channel.color_temperature, 0, 100, *bounds))
 
-        if color_temperature is None or warmest is None or coolest is None:
-            return None
+    @property
+    def min_color_temp_kelvin(self) -> int:
+        """Return the warmest color temperature in Kelvin the light supports."""
+        bounds = self._color_temperature_bounds()
+        return DEFAULT_MIN_KELVIN if bounds is None else bounds[0]
 
-        return map_range(color_temperature, 0, 100, warmest, coolest)
+    @property
+    def max_color_temp_kelvin(self) -> int:
+        """Return the coolest color temperature in Kelvin the light supports."""
+        bounds = self._color_temperature_bounds()
+        return DEFAULT_MAX_KELVIN if bounds is None else bounds[1]
 
     @property
     def color_mode(self) -> str | None:
@@ -173,36 +195,28 @@ class FreeAtHomeLightEntity(FreeAtHomeEntity, LightEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the light on."""
+        switch_on = True
         if ATTR_BRIGHTNESS in kwargs:
             await self._channel.set_brightness(
                 int(brightness_to_value(BRIGHTNESS_SCALE, kwargs[ATTR_BRIGHTNESS]))
             )
             # Virtual brightness feedback does not update switching feedback.
-            if not isinstance(self._channel, VirtualDimmingActuator):
-                return
+            switch_on = isinstance(self._channel, VirtualDimmingActuator)
 
-        elif ATTR_COLOR_TEMP_KELVIN in kwargs:
-            if hasattr(self._channel, "color_temperature"):
-                warmest = self._channel.color_temperature_warmest
-                coolest = self._channel.color_temperature_coolest
-
-                if warmest is None or coolest is None:
-                    # Bounds are unknown: still turn the light on, but skip
-                    # the color-temperature update rather than doing nothing.
-                    await self._channel.turn_on()
-                    return
-
+        # Set after the brightness, which switches the light on, so the color
+        # temperature applies even if the light ignores one while it is off.
+        if ATTR_COLOR_TEMP_KELVIN in kwargs:
+            bounds = self._color_temperature_bounds()
+            # Without usable bounds, skip the color temperature but still turn
+            # the light on.
+            if bounds is not None:
                 await self._channel.set_color_temperature(
-                    map_range(
-                        kwargs[ATTR_COLOR_TEMP_KELVIN],
-                        warmest,
-                        coolest,
-                        0,
-                        100,
-                    )
+                    round(map_range(kwargs[ATTR_COLOR_TEMP_KELVIN], *bounds, 0, 100))
                 )
-            return
+                switch_on = False
 
+        if not switch_on:
+            return
         await self._channel.turn_on()
         if isinstance(self._channel, VirtualDimmingActuator):
             self.async_write_ha_state()
@@ -223,11 +237,11 @@ class FreeAtHomeLightEntity(FreeAtHomeEntity, LightEntity):
 
 
 def map_range(
-    value: int,
+    value: float,
     from_min: int,
     from_max: int,
     to_min: int,
     to_max: int,
-) -> int:
+) -> float:
     """Map a value from one range to another."""
     return (value - from_min) * (to_max - to_min) / (from_max - from_min) + to_min
