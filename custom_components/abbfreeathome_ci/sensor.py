@@ -74,8 +74,8 @@ SENSOR_DESCRIPTIONS = {
         "channel_class": AirQualitySensor,
         "value_attribute": "voc_index",
         "output_pairing": Pairing.AL_INFO_VOC_INDEX,
+        # A unitless index, which no Home Assistant device class describes.
         "entity_description_kwargs": {
-            "device_class": SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS_PARTS,
             "state_class": SensorStateClass.MEASUREMENT,
             "translation_key": "air_quality_sensor_voc",
         },

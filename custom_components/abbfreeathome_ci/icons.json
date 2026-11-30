@@ -93,6 +93,9 @@
       }
     },
     "sensor": {
+      "air_quality_sensor_voc": {
+        "default": "mdi:molecule"
+      },
       "wind_sensor_force": {
         "default": "mdi:windsock"
       },
