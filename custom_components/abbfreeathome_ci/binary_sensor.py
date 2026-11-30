@@ -161,8 +161,6 @@ async def async_setup_entry(
 class FreeAtHomeBinarySensorEntity(FreeAtHomeEntity, BinarySensorEntity):
     """Defines a free@home binary sensor entity."""
 
-    _attr_should_poll: bool = False
-
     def __init__(
         self,
         channel: AirQualitySensor

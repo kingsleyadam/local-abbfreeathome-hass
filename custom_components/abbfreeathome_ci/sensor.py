@@ -267,7 +267,6 @@ def _async_setup_parameter_entities(
 class FreeAtHomeParametersSensor(FreeAtHomeEntity, SensorEntity):
     """Expose parameters belonging to a physical device or channel sub-device."""
 
-    _attr_should_poll = False
     _attr_has_entity_name = True
     _attr_translation_key = "parameters"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -376,8 +375,6 @@ class FreeAtHomeParametersSensor(FreeAtHomeEntity, SensorEntity):
 
 class FreeAtHomeSensorEntity(FreeAtHomeEntity, SensorEntity):
     """Defines a free@home sensor entity."""
-
-    _attr_should_poll: bool = False
 
     def __init__(
         self,

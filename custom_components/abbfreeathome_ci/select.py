@@ -143,8 +143,6 @@ async def async_setup_entry(
 class FreeAtHomeSelectEntity(FreeAtHomeEntity, SelectEntity):
     """Defines a free@home select entity."""
 
-    _attr_should_poll: bool = False
-
     def __init__(
         self,
         channel: AtticWindowActuator

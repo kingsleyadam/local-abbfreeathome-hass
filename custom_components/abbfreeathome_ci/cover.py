@@ -85,7 +85,6 @@ async def async_setup_entry(
 class FreeAtHomeCoverEntity(FreeAtHomeEntity, CoverEntity):
     """Defines a free@home cover entity."""
 
-    _attr_should_poll: bool = False
     _callback_attributes: list[str] = [
         "state",
         "position",

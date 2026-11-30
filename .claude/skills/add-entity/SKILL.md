@@ -88,8 +88,9 @@ Prefer extending an existing platform:
 
 A new platform also needs: a module following an existing one (table, a
 `build_entities` passed to `async_setup_platform_entities()`, and an entity
-subclassing `FreeAtHomeEntity`), an entry in `PLATFORMS` in `__init__.py`, and a
-new `tests/test_<platform>.py`.
+subclassing `FreeAtHomeEntity`), an entry in `PLATFORMS` in `__init__.py`, a
+new `tests/test_<platform>.py`, and a channel for the platform in the polling
+test of `tests/test_entity.py`, which fails without one.
 
 ## 4. Strings and icons
 

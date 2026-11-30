@@ -61,8 +61,6 @@ async def async_setup_entry(
 class FreeAtHomeButtonEntity(FreeAtHomeEntity, ButtonEntity):
     """Defines a free@home button entity."""
 
-    _attr_should_poll: bool = False
-
     def __init__(
         self,
         channel: Trigger | VirtualTrigger,

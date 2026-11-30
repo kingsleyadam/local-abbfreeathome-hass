@@ -65,7 +65,6 @@ async def async_setup_entry(
 class FreeAtHomeLightEntity(FreeAtHomeEntity, LightEntity):
     """Defines a free@home light entity."""
 
-    _attr_should_poll: bool = False
     _callback_attributes: list[str] = [
         "state",
         "brightness",
