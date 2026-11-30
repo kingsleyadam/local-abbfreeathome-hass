@@ -38,14 +38,14 @@
     'attributes': dict({
       'brightness': 204,
       'color_mode': <ColorMode.COLOR_TEMP: 'color_temp'>,
-      'color_temp_kelvin': 4600.0,
+      'color_temp_kelvin': 4600,
       'friendly_name': 'Runtime Device ColorTemperatureActuator ch0001',
       'hs_color': tuple(
         26.749,
         24.966,
       ),
-      'max_color_temp_kelvin': 6535,
-      'min_color_temp_kelvin': 2000,
+      'max_color_temp_kelvin': 6500,
+      'min_color_temp_kelvin': 2700,
       'rgb_color': tuple(
         255,
         220,
@@ -61,8 +61,8 @@
       ),
     }),
     'capabilities': dict({
-      'max_color_temp_kelvin': 6535,
-      'min_color_temp_kelvin': 2000,
+      'max_color_temp_kelvin': 6500,
+      'min_color_temp_kelvin': 2700,
       'supported_color_modes': list([
         <ColorMode.COLOR_TEMP: 'color_temp'>,
       ]),

@@ -31,6 +31,10 @@ from homeassistant.components.light import (
     ATTR_BRIGHTNESS_PCT,
     ATTR_COLOR_MODE,
     ATTR_COLOR_TEMP_KELVIN,
+    ATTR_MAX_COLOR_TEMP_KELVIN,
+    ATTR_MIN_COLOR_TEMP_KELVIN,
+    DEFAULT_MAX_KELVIN,
+    DEFAULT_MIN_KELVIN,
     DOMAIN as LIGHT_DOMAIN,
 )
 from homeassistant.const import (
@@ -61,6 +65,22 @@ VIRTUAL = "ch0002"
 
 WARMEST = Parameter.PID_TEMPERATURE_COLOR_PHYSICAL_WARMEST
 COOLEST = Parameter.PID_TEMPERATURE_COLOR_PHYSICAL_COOLEST
+
+# Bounds Home Assistant cannot use: missing, invalid, or warmest not below coolest.
+UNUSABLE_BOUNDS = [
+    {WARMEST: None},
+    {COOLEST: None},
+    {WARMEST: "invalid"},
+    {WARMEST: "6500"},
+    {WARMEST: "7000"},
+]
+UNUSABLE_BOUNDS_IDS = [
+    "no-warmest",
+    "no-coolest",
+    "invalid-warmest",
+    "equal-bounds",
+    "reversed-bounds",
+]
 
 
 @pytest.fixture(autouse=True)
@@ -233,28 +253,28 @@ async def test_light_entities(
             {Pairing.AL_INFO_COLOR_TEMPERATURE: None},
             None,
             STATE_ON,
-            {ATTR_BRIGHTNESS: 204, ATTR_COLOR_TEMP_KELVIN: None},
+            {
+                ATTR_BRIGHTNESS: 204,
+                ATTR_COLOR_TEMP_KELVIN: None,
+                ATTR_MIN_COLOR_TEMP_KELVIN: 2700,
+                ATTR_MAX_COLOR_TEMP_KELVIN: 6500,
+            },
         ),
-        (
-            _build_color_light,
-            None,
-            {WARMEST: None},
-            STATE_ON,
-            {ATTR_BRIGHTNESS: 204, ATTR_COLOR_TEMP_KELVIN: None},
-        ),
-        (
-            _build_color_light,
-            None,
-            {COOLEST: None},
-            STATE_ON,
-            {ATTR_BRIGHTNESS: 204, ATTR_COLOR_TEMP_KELVIN: None},
-        ),
-        (
-            _build_color_light,
-            None,
-            {WARMEST: "invalid"},
-            STATE_ON,
-            {ATTR_BRIGHTNESS: 204, ATTR_COLOR_TEMP_KELVIN: None},
+        *(
+            (
+                _build_color_light,
+                None,
+                parameters,
+                STATE_ON,
+                # Home Assistant's default bounds.
+                {
+                    ATTR_BRIGHTNESS: 204,
+                    ATTR_COLOR_TEMP_KELVIN: None,
+                    ATTR_MIN_COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
+                    ATTR_MAX_COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
+                },
+            )
+            for parameters in UNUSABLE_BOUNDS
         ),
         (
             _build_virtual_dimmer,
@@ -267,9 +287,7 @@ async def test_light_entities(
     ids=[
         "dimmer-no-brightness",
         "color-no-color-temperature",
-        "color-no-warmest",
-        "color-no-coolest",
-        "color-invalid-warmest",
+        *(f"color-{bounds_id}" for bounds_id in UNUSABLE_BOUNDS_IDS),
         "virtual-no-state",
     ],
 )
@@ -284,7 +302,7 @@ async def test_light_without_values(
     expected_state: str,
     expected: dict[str, Any],
 ) -> None:
-    """Test a light without a reported value or readable color temperature bounds."""
+    """Test a light without a reported value or usable color temperature bounds."""
     kwargs = {"outputs": outputs}
     if parameters is not None:
         kwargs["parameters"] = parameters
@@ -380,6 +398,30 @@ async def test_light_follows_sysap(
     device.api.set_datapoint.assert_not_awaited()
 
 
+async def test_color_temperature_in_whole_kelvin(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test a light shows its color temperature in whole Kelvin.
+
+    From 2700 K to 6535 K, each percent is 38.35 K, so 33 % is 3965.55 K.
+    """
+    device = build_device(SERIAL)
+    channel = _build_color_light(device, parameters={COOLEST: "6535"})
+    await setup_with_channels(
+        hass, mock_config_entry, mock_free_at_home_settings, [channel]
+    )
+
+    _report(channel, Pairing.AL_INFO_COLOR_TEMPERATURE, "33")
+    await hass.async_block_till_done()
+
+    attributes = hass.states.get(_entity_id(entity_registry, COLOR)).attributes
+    assert attributes[ATTR_COLOR_TEMP_KELVIN] == 3966
+    assert type(attributes[ATTR_COLOR_TEMP_KELVIN]) is int
+
+
 @pytest.mark.parametrize(
     ("build", "service", "data", "datapoint", "value"),
     [
@@ -407,7 +449,23 @@ async def test_light_follows_sysap(
             SERVICE_TURN_ON,
             {ATTR_COLOR_TEMP_KELVIN: 3650},
             "idp0002",
-            "25.0",
+            "25",
+        ),
+        # 4000 K is 34.2 % of the range from 2700 K to 6500 K.
+        (
+            _build_color_light,
+            SERVICE_TURN_ON,
+            {ATTR_COLOR_TEMP_KELVIN: 4000},
+            "idp0002",
+            "34",
+        ),
+        # The library raises a color temperature below the warmest to 0.
+        (
+            _build_color_light,
+            SERVICE_TURN_ON,
+            {ATTR_COLOR_TEMP_KELVIN: 2000},
+            "idp0002",
+            "0",
         ),
     ],
     ids=[
@@ -422,6 +480,8 @@ async def test_light_follows_sysap(
         "color-off",
         "color-brightness",
         "color-color-temperature",
+        "color-color-temperature-rounded",
+        "color-color-temperature-below-warmest",
     ],
 )
 async def test_light_command(
@@ -454,21 +514,68 @@ async def test_light_command(
     ]
 
 
-@pytest.mark.parametrize("missing", [WARMEST, COOLEST])
-async def test_color_light_without_bounds_turns_on(
+async def test_color_light_brightness_and_color_temperature(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     mock_free_at_home_settings: MagicMock,
     entity_registry: er.EntityRegistry,
-    missing: Parameter,
 ) -> None:
-    """Test a color temperature without known bounds only turns the light on."""
+    """Test a brightness and a color temperature in one command set both.
+
+    Scenes and tools such as Adaptive Lighting send both at once. The
+    brightness goes first because it switches the light on.
+    """
     device = build_device(SERIAL)
     await setup_with_channels(
         hass,
         mock_config_entry,
         mock_free_at_home_settings,
-        [_build_color_light(device, parameters={missing: None})],
+        [_build_color_light(device)],
+    )
+
+    await hass.services.async_call(
+        LIGHT_DOMAIN,
+        SERVICE_TURN_ON,
+        {
+            ATTR_ENTITY_ID: _entity_id(entity_registry, COLOR),
+            ATTR_BRIGHTNESS: 128,
+            ATTR_COLOR_TEMP_KELVIN: 3650,
+        },
+        blocking=True,
+    )
+
+    assert device.api.set_datapoint.await_args_list == [
+        _set_datapoint(COLOR, "idp0001", "50"),
+        _set_datapoint(COLOR, "idp0002", "25"),
+    ]
+
+
+@pytest.mark.parametrize("parameters", UNUSABLE_BOUNDS, ids=UNUSABLE_BOUNDS_IDS)
+@pytest.mark.parametrize(
+    ("data", "datapoint", "value"),
+    [({}, "idp0000", "1"), ({ATTR_BRIGHTNESS: 128}, "idp0001", "50")],
+    ids=["color-temperature", "brightness-and-color-temperature"],
+)
+async def test_color_light_without_bounds_turns_on(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+    parameters: dict[Parameter, str | None],
+    data: dict[str, Any],
+    datapoint: str,
+    value: str,
+) -> None:
+    """Test a light skips a color temperature without usable bounds.
+
+    It still turns on, or sets the brightness requested with it.
+    """
+    device = build_device(SERIAL)
+    await setup_with_channels(
+        hass,
+        mock_config_entry,
+        mock_free_at_home_settings,
+        [_build_color_light(device, parameters=parameters)],
     )
 
     await hass.services.async_call(
@@ -477,12 +584,13 @@ async def test_color_light_without_bounds_turns_on(
         {
             ATTR_ENTITY_ID: _entity_id(entity_registry, COLOR),
             ATTR_COLOR_TEMP_KELVIN: 4600,
+            **data,
         },
         blocking=True,
     )
 
     assert device.api.set_datapoint.await_args_list == [
-        _set_datapoint(COLOR, "idp0000", "1")
+        _set_datapoint(COLOR, datapoint, value)
     ]
 
 
@@ -584,9 +692,10 @@ async def test_virtual_light_publish_fails(
 async def test_color_temperature_on_light_without_it() -> None:
     """Test a light without the color temperature mode ignores one.
 
-    Home Assistant neither reads the color temperature of such a light nor
-    passes one to it, so the light is built directly to reach these
-    branches.
+    It turns on, as Home Assistant does after dropping the color
+    temperature. Home Assistant neither reads the color temperature of such
+    a light nor passes one to it, so the light is built directly to reach
+    these branches.
     """
     device = build_device(SERIAL)
     entity = FreeAtHomeLightEntity(
@@ -598,7 +707,9 @@ async def test_color_temperature_on_light_without_it() -> None:
     assert entity.color_temp_kelvin is None
     await entity.async_turn_on(**{ATTR_COLOR_TEMP_KELVIN: 4600})
 
-    device.api.set_datapoint.assert_not_awaited()
+    assert device.api.set_datapoint.await_args_list == [
+        _set_datapoint(DIMMER, "idp0000", "1")
+    ]
 
 
 async def test_light_update_entity(
