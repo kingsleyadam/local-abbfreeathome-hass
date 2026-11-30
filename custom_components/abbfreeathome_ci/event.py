@@ -58,7 +58,7 @@ EVENT_DESCRIPTIONS = {
         ),
         "state_attribute": "requested_state",
         "entity_description_kwargs": {
-            # Repeated commands may share the same millisecond event timestamp.
+            # compat: homeassistant<2026.8 - repeated events get distinct timestamps
             "force_update": True,
             "device_class": EventDeviceClass.BUTTON,
             "event_types": ["on", "off"],
@@ -72,6 +72,7 @@ EVENT_DESCRIPTIONS = {
         ),
         "state_attribute": "requested_dimming_state",
         "entity_description_kwargs": {
+            # compat: homeassistant<2026.8 - repeated events get distinct timestamps
             "force_update": True,
             "device_class": EventDeviceClass.BUTTON,
             "event_types": [
@@ -89,6 +90,7 @@ EVENT_DESCRIPTIONS = {
         ),
         "state_attribute": "requested_brightness",
         "entity_description_kwargs": {
+            # compat: homeassistant<2026.8 - repeated events get distinct timestamps
             "force_update": True,
             "event_types": ["requested_brightness"],
             "translation_key": "virtual_dimming_actuator_brightness",
@@ -103,7 +105,7 @@ EVENT_DESCRIPTIONS = {
             ),
             "state_attribute": "target_position",
             "entity_description_kwargs": {
-                # Repeated identical requests may share the same event timestamp.
+                # compat: homeassistant<2026.8 - repeated events get distinct timestamps
                 "force_update": True,
                 "event_types": ["requested_position"],
                 "translation_key": "cover_actuator_requested_position",
