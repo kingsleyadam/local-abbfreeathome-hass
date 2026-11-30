@@ -1,9 +1,8 @@
 """Test ABB-free@home valve."""
 
-from collections.abc import Generator
 from dataclasses import dataclass
 import logging
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 from abbfreeathome.bin.pairing import Pairing
 from abbfreeathome.channels.base import Base
@@ -126,17 +125,6 @@ def valve_platform(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         "custom_components.abbfreeathome_ci.PLATFORMS", [Platform.VALVE]
     )
-
-
-# compat: homeassistant<2026.11 - pytest-homeassistant provides entity_registry_enabled_by_default
-@pytest.fixture
-def entity_registry_enabled_by_default() -> Generator[None]:
-    """Enable all entities in the registry, as the fixture of pytest-homeassistant."""
-    with patch(
-        "homeassistant.helpers.entity.Entity.entity_registry_enabled_default",
-        return_value=True,
-    ):
-        yield
 
 
 def test_cases_cover_all_descriptions() -> None:

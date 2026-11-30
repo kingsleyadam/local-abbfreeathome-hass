@@ -68,6 +68,17 @@ def auto_enable_custom_integrations(enable_custom_integrations):
     return
 
 
+# compat: homeassistant<2026.11 - pytest-homeassistant provides entity_registry_enabled_by_default
+@pytest.fixture
+def entity_registry_enabled_by_default() -> Generator[None]:
+    """Enable all entities in the registry, as the fixture of pytest-homeassistant."""
+    with patch(
+        "homeassistant.helpers.entity.Entity.entity_registry_enabled_default",
+        return_value=True,
+    ):
+        yield
+
+
 @pytest.fixture
 def mock_setup_entry() -> Generator[AsyncMock]:
     """Mock setting up a config entry."""

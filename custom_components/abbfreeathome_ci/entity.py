@@ -176,9 +176,12 @@ def async_setup_platform_entities(
 class FreeAtHomeEntity(Entity):
     """Base for entities backed by a free@home device.
 
-    Entities are marked unavailable while their device is unresponsive.
+    Entities do not poll: the SysAP reports changes over the WebSocket, which
+    reach them through channel callbacks. They are marked unavailable while
+    their device is unresponsive.
     """
 
+    _attr_should_poll = False
     _channel: Base
 
     @property

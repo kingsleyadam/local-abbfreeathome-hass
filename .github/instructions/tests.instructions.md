@@ -35,6 +35,9 @@ Shared fixtures in `tests/conftest.py`:
   `config_flow.py` and is passed to `setup_with_channels()`.
 - `mock_free_at_home_api`: patches `FreeAtHomeApi` in `config_flow.py`.
 - `mock_setup_entry`: patches `async_setup_entry` for config-flow tests.
+- `entity_registry_enabled_by_default`: enables entities that are disabled by
+  default, such as valves; on 2026.11 and newer it replaces the plugin's fixture
+  of the same name.
 - `deprecation_log`: the deprecations logged so far; a test that triggers one
   on purpose takes it with `pop()` and asserts on it.
 - `snapshot`: syrupy's snapshot with Home Assistant's extension, which stores
@@ -90,5 +93,8 @@ Other patterns:
 - Runtime lifecycle tests in `tests/test_init.py` and
   `tests/test_unresponsive.py` use `setup_with_channels()` as well, with real
   `Trigger` channels.
+- `tests/test_entity.py` checks that Home Assistant polls no entity, with a
+  channel for every entity class. It fails while a platform in `PLATFORMS` has
+  no entity there; add a channel for a new platform or entity class.
 - CI requires 100% line and branch coverage; check that the platform module
   is covered by its own test file.

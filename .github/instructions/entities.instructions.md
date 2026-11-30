@@ -24,7 +24,8 @@ applyTo: "custom_components/**/*.py,tests/**/*.py"
   exact type, not subclass, so list subclasses such as `MWireSwitchActuator`
   explicitly. A new platform must also be added to `PLATFORMS` in `__init__.py`.
 - Entities subclass `FreeAtHomeEntity` first, then the Home Assistant entity
-  class, and set `self._channel`. Set `_attr_should_poll = False`. In
+  class, and set `self._channel`. `FreeAtHomeEntity` sets
+  `_attr_should_poll = False`; do not set it again. In
   `async_added_to_hass()`, call `super()` (it subscribes to device availability)
   and register `async_write_ha_state` with `channel.register_callback()` for
   every attribute the entity reads; remove the same callbacks in

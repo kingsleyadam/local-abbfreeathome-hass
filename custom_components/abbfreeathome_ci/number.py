@@ -341,8 +341,6 @@ async def async_setup_entry(
 class FreeAtHomeNumberEntity(FreeAtHomeEntity, NumberEntity):
     """Defines a free@home number entity."""
 
-    _attr_should_poll: bool = False
-
     def __init__(
         self,
         channel: VirtualBrightnessSensor | VirtualTemperatureSensor,

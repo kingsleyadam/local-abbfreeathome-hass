@@ -105,8 +105,6 @@ async def async_setup_entry(
 class FreeAtHomeValveEntity(FreeAtHomeEntity, ValveEntity):
     """Defines a free@home valve entity."""
 
-    _attr_should_poll: bool = False
-
     def __init__(
         self,
         channel: HeatingActuator | CoolingActuator | HeatingCoolingActuator,

@@ -56,7 +56,6 @@ async def async_setup_entry(
 class FreeAtHomeClimateEntity(FreeAtHomeEntity, ClimateEntity):
     """Defines a free@home climate entity."""
 
-    _attr_should_poll: bool = False
     _entity_description_key: str = "RoomTemperatureController"
     _callback_attributes: list[str] = [
         "state",

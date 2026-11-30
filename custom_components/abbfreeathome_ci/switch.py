@@ -184,8 +184,6 @@ async def async_setup_entry(
 class FreeAtHomeSwitchEntity(FreeAtHomeEntity, SwitchEntity):
     """Defines a free@home switch entity."""
 
-    _attr_should_poll: bool = False
-
     def __init__(
         self,
         channel: BlockableMovementDetector

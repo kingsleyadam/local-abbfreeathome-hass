@@ -41,8 +41,6 @@ async def async_setup_entry(
 class FreeAtHomeLockEntity(FreeAtHomeEntity, LockEntity):
     """Defines a free@home lock entity."""
 
-    _attr_should_poll: bool = False
-
     def __init__(
         self,
         channel: DesDoorOpenerActuator,
