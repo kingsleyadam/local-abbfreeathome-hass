@@ -1,11 +1,15 @@
 """Test the Home Assistant test matrix builder."""
 
+from collections.abc import Generator
+import email.message
+import http
 import importlib.util
 import io
 import json
 from pathlib import Path
 import sys
 from typing import Any
+import urllib.error
 import urllib.request
 
 import pytest
@@ -17,6 +21,15 @@ _SPEC = importlib.util.spec_from_file_location(
 ha_test_matrix = importlib.util.module_from_spec(_SPEC)
 sys.modules[_SPEC.name] = ha_test_matrix
 _SPEC.loader.exec_module(ha_test_matrix)
+
+HA_URL = "https://pypi.org/pypi/homeassistant/json"
+
+
+def _http_error(code: int) -> urllib.error.HTTPError:
+    """Return the error urlopen raises for an HTTP status code."""
+    return urllib.error.HTTPError(
+        HA_URL, code, http.HTTPStatus(code).phrase, email.message.Message(), None
+    )
 
 
 def _files(
@@ -100,6 +113,82 @@ def test_fetch(monkeypatch: pytest.MonkeyPatch) -> None:
         "https://pypi.org/pypi/homeassistant/2026.11.0/json",
     ]
     assert requests[0].get_header("User-agent") == "ha-test-matrix"
+
+
+@pytest.fixture
+def responses(monkeypatch: pytest.MonkeyPatch) -> Generator[list[bytes | OSError]]:
+    """Answer requests in turn with a JSON body or by raising an error."""
+    responses: list[bytes | OSError] = []
+
+    def urlopen(request: urllib.request.Request, timeout: float) -> io.BytesIO:
+        response = responses.pop(0)
+        if isinstance(response, OSError):
+            raise response
+        return io.BytesIO(response)
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    ha_test_matrix.fetch.cache_clear()
+    yield responses
+    ha_test_matrix.fetch.cache_clear()
+
+
+@pytest.fixture
+def delays(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """Record the delays before retries instead of waiting."""
+    delays: list[float] = []
+    monkeypatch.setattr(ha_test_matrix, "sleep", delays.append)
+    return delays
+
+
+def test_fetch_retries(
+    responses: list[bytes | OSError],
+    delays: list[float],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test network errors, timeouts, and server errors are retried."""
+    responses += [
+        urllib.error.URLError(TimeoutError("The handshake operation timed out")),
+        _http_error(503),
+        b'{"info": {}}',
+    ]
+
+    assert ha_test_matrix.fetch("homeassistant") == {"info": {}}
+    assert not responses
+    assert delays == [5, 15]
+    assert capsys.readouterr().err.splitlines() == [
+        f"{HA_URL}: <urlopen error The handshake operation timed out>; retrying in 5 s",
+        f"{HA_URL}: HTTP Error 503: Service Unavailable; retrying in 15 s",
+    ]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [TimeoutError("The read operation timed out"), _http_error(502)],
+    ids=["timeout", "server-error"],
+)
+def test_fetch_gives_up(
+    responses: list[bytes | OSError], delays: list[float], error: OSError
+) -> None:
+    """Test the last error is raised once every attempt failed."""
+    responses += [error] * 3
+
+    with pytest.raises(type(error)) as raised:
+        ha_test_matrix.fetch("homeassistant")
+    assert raised.value is error
+    assert not responses
+    assert delays == [5, 15]
+
+
+def test_fetch_client_error(
+    responses: list[bytes | OSError], delays: list[float]
+) -> None:
+    """Test a client error, such as a missing release, is not retried."""
+    responses += [_http_error(404), b"{}"]
+
+    with pytest.raises(urllib.error.HTTPError, match="HTTP Error 404: Not Found"):
+        ha_test_matrix.fetch("homeassistant", "2026.13.0")
+    assert responses == [b"{}"]
+    assert delays == []
 
 
 def test_version_key() -> None:

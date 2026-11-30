@@ -21,10 +21,14 @@ import json
 import os
 import re
 import sys
+from time import sleep
 from typing import Any
+import urllib.error
 import urllib.request
 
 PYPI_URL = "https://pypi.org/pypi/{package}/json"
+# Seconds to wait before each retry of a request that failed transiently.
+RETRY_DELAYS = (5, 15)
 HA_PACKAGE = "homeassistant"
 HA_PLUGIN = "pytest-homeassistant"
 CUSTOM_COMPONENT_PLUGIN = "pytest-homeassistant-custom-component"
@@ -36,11 +40,30 @@ MIN_PYTHON = re.compile(r">=\s*(\d+\.\d+(?:\.\d+)?)")
 
 @functools.cache
 def fetch(package: str, version: str | None = None) -> dict[str, Any]:
-    """Return the PyPI JSON metadata of a package or one of its releases."""
+    """Return the PyPI JSON metadata of a package or one of its releases.
+
+    Retries network errors, timeouts, and server errors after `RETRY_DELAYS`,
+    but not client errors such as a missing release.
+    """
     name = f"{package}/{version}" if version else package
     request = urllib.request.Request(
         PYPI_URL.format(package=name), headers={"User-Agent": "ha-test-matrix"}
     )
+    for delay in RETRY_DELAYS:
+        try:
+            return _load(request)
+        except OSError as error:
+            if isinstance(error, urllib.error.HTTPError) and error.code < 500:
+                raise
+            print(
+                f"{request.full_url}: {error}; retrying in {delay} s", file=sys.stderr
+            )
+            sleep(delay)
+    return _load(request)
+
+
+def _load(request: urllib.request.Request) -> dict[str, Any]:
+    """Return the JSON response to a request."""
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
 
