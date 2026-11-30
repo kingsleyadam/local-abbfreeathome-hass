@@ -132,7 +132,6 @@
 # name: test_sensor_entities[ABB700000001_ch0000_AirQualitySensorVOC]
   dict({
     'attributes': dict({
-      'device_class': 'volatile_organic_compounds_parts',
       'friendly_name': 'Runtime Device VOC Index',
       'state_class': <SensorStateClass.MEASUREMENT: 'measurement'>,
     }),
@@ -148,7 +147,7 @@
     'domain': 'sensor',
     'entity_category': None,
     'has_entity_name': True,
-    'original_device_class': <SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS_PARTS: 'volatile_organic_compounds_parts'>,
+    'original_device_class': None,
     'original_icon': None,
     'original_name': 'VOC Index',
     'state': '100',

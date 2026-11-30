@@ -54,6 +54,7 @@ from .common import (
 SERIAL = "ABB700000001"
 PARAMETERS_UNIQUE_ID = f"{SERIAL}_parameters"
 SWITCH_OFF_TIME = Parameter.PID_AUTONOMOUS_SWITCH_OFF_TIME_DURATION
+SENSOR_DOMAIN_LOGGER = f"homeassistant.components.{SENSOR_DOMAIN}"
 
 
 @dataclass(frozen=True)
@@ -270,8 +271,13 @@ async def test_sensor_entities(
     mock_config_entry: MockConfigEntry,
     mock_free_at_home_settings: MagicMock,
     snapshot: SnapshotAssertion,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Test the sensor entities of all descriptions."""
+    """Test the sensor entities of all descriptions.
+
+    Home Assistant warns about a unit that does not fit the device class, so
+    no warning of the sensor component may be logged.
+    """
     channels = _build_channels(build_device(SERIAL))
 
     await setup_with_channels(
@@ -279,6 +285,12 @@ async def test_sensor_entities(
     )
 
     snapshot_entities(hass, snapshot, mock_config_entry.entry_id)
+    assert not [
+        record.getMessage()
+        for record in caplog.records
+        if record.name.startswith(SENSOR_DOMAIN_LOGGER)
+        and record.levelno >= logging.WARNING
+    ]
 
 
 @pytest.mark.parametrize("key", SENSOR_CASES)
