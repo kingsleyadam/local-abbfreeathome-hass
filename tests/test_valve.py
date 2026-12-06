@@ -431,17 +431,37 @@ async def test_valve_device(
     assert device_identifiers("ABB700000002_ch0000_valve") == {(DOMAIN, "ABB700000002")}
 
 
+@pytest.mark.parametrize(
+    ("create_subdevices", "names"),
+    [
+        (False, ["Heating Valve", "Bathroom", "Office"]),
+        # A sub-device is named after its channel, so the main feature takes
+        # its name, unless the channel has no name of its own.
+        (True, ["Heating Valve", None, None]),
+    ],
+)
 async def test_valve_main_feature_names(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     mock_free_at_home_settings: MagicMock,
     entity_registry: er.EntityRegistry,
+    create_subdevices: bool,
+    names: list[str | None],
 ) -> None:
     """Test heating and cooling valves are named after their channel.
 
     A channel named like its device keeps the translated name.
     """
-    device = build_device(SERIAL, display_name="Heating actuator")
+    entry = MockConfigEntry(
+        version=mock_config_entry.version,
+        minor_version=mock_config_entry.minor_version,
+        domain=DOMAIN,
+        title=mock_config_entry.title,
+        data={**mock_config_entry.data, CONF_CREATE_SUBDEVICES: create_subdevices},
+        source=mock_config_entry.source,
+        unique_id=mock_config_entry.unique_id,
+    )
+    device = build_device(SERIAL, display_name="Heating actuator", room_name=None)
     channels = [
         build_channel(
             channel_class,
@@ -469,10 +489,9 @@ async def test_valve_main_feature_names(
             (CoolingActuator, "ch0002", "Office", COOLING_INPUTS, COOLING_OUTPUTS),
         )
     ]
+    assert device.is_multi_device
 
-    await setup_with_channels(
-        hass, mock_config_entry, mock_free_at_home_settings, channels
-    )
+    await setup_with_channels(hass, entry, mock_free_at_home_settings, channels)
 
     # Valves are disabled by default, but are named in the registry.
     assert [
@@ -484,4 +503,4 @@ async def test_valve_main_feature_names(
             f"{SERIAL}_ch0001_valve",
             f"{SERIAL}_ch0002_CoolingActuatorValve",
         )
-    ] == ["Heating Valve", "Bathroom", "Office"]
+    ] == names
