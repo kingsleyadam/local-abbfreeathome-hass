@@ -200,24 +200,24 @@ EVENT_DESCRIPTIONS = {
     "EventVirtualRoomTemperatureControllerOnOff": {
         "channel_class": VirtualRoomTemperatureController,
         "event_type_callback": lambda requested_state: (
-            "On" if requested_state else "Off"
+            "on" if requested_state else "off"
         ),
         "state_attribute": "requested_state",
         "entity_description_kwargs": {
             "device_class": EventDeviceClass.BUTTON,
-            "event_types": ["On", "Off"],
+            "event_types": ["on", "off"],
             "translation_key": "virtual_room_temperature_controller_onoff",
         },
     },
     "EventVirtualRoomTemperatureControllerEcoOnOff": {
         "channel_class": VirtualRoomTemperatureController,
         "event_type_callback": lambda requested_eco_mode: (
-            "On" if requested_eco_mode else "Off"
+            "on" if requested_eco_mode else "off"
         ),
         "state_attribute": "requested_eco_mode",
         "entity_description_kwargs": {
             "device_class": EventDeviceClass.BUTTON,
-            "event_types": ["On", "Off"],
+            "event_types": ["on", "off"],
             "translation_key": "virtual_room_temperature_controller_ecoonoff",
         },
     },
@@ -236,12 +236,12 @@ EVENT_DESCRIPTIONS = {
     "EventVirtualSwitchActuatorOnOff": {
         "channel_class": VirtualSwitchActuator,
         "event_type_callback": lambda requested_state: (
-            "On" if requested_state else "Off"
+            "on" if requested_state else "off"
         ),
         "state_attribute": "requested_state",
         "entity_description_kwargs": {
             "device_class": EventDeviceClass.BUTTON,
-            "event_types": ["On", "Off"],
+            "event_types": ["on", "off"],
             "translation_key": "virtual_switch_actuator_onoff",
         },
     },

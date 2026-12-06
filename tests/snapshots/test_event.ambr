@@ -477,15 +477,15 @@
       'device_class': 'button',
       'event_type': None,
       'event_types': list([
-        'On',
-        'Off',
+        'on',
+        'off',
       ]),
       'friendly_name': 'Runtime Device Virtual RTC Event Eco Mode (ch000b)',
     }),
     'capabilities': dict({
       'event_types': list([
-        'On',
-        'Off',
+        'on',
+        'off',
       ]),
     }),
     'device': list([
@@ -512,15 +512,15 @@
       'device_class': 'button',
       'event_type': None,
       'event_types': list([
-        'On',
-        'Off',
+        'on',
+        'off',
       ]),
       'friendly_name': 'Runtime Device Virtual RTC Event (ch000b)',
     }),
     'capabilities': dict({
       'event_types': list([
-        'On',
-        'Off',
+        'on',
+        'off',
       ]),
     }),
     'device': list([
@@ -579,15 +579,15 @@
       'device_class': 'button',
       'event_type': None,
       'event_types': list([
-        'On',
-        'Off',
+        'on',
+        'off',
       ]),
       'friendly_name': 'Runtime Device Virtual Switch Event (ch000c)',
     }),
     'capabilities': dict({
       'event_types': list([
-        'On',
-        'Off',
+        'on',
+        'off',
       ]),
     }),
     'device': list([

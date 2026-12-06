@@ -213,7 +213,7 @@ EVENT_CASES = {
         "ch000b",
         datapoint="idp0000",
         value="1",
-        event_type="On",
+        event_type="on",
         inputs={
             Pairing.AL_CONTROLLER_ON_OFF_REQUEST: "0",
             Pairing.AL_ECO_ON_OFF: "0",
@@ -231,7 +231,7 @@ EVENT_CASES = {
         "ch000b",
         datapoint="idp0001",
         value="1",
-        event_type="On",
+        event_type="on",
     ),
     "EventVirtualRoomTemperatureControllerTargetTemperature": EventCase(
         VirtualRoomTemperatureController,
@@ -246,7 +246,7 @@ EVENT_CASES = {
         "ch000c",
         datapoint="idp0000",
         value="1",
-        event_type="On",
+        event_type="on",
         inputs={Pairing.AL_SWITCH_ON_OFF: "0"},
         outputs={Pairing.AL_INFO_ON_OFF: "0"},
     ),
@@ -639,21 +639,17 @@ async def test_event_ignores_virtual_dimmer_feedback(
 @pytest.mark.parametrize(
     "filename", ["strings.json", "translations/en.json", "translations/de.json"]
 )
-def test_virtual_dimmer_event_types_are_translated(filename: str) -> None:
-    """Test each event type of the virtual dimmer has a translation.
-
-    The virtual switch and room temperature controller fire "On" and "Off",
-    which their translations lack, so this checks the virtual dimmer only.
-    """
+def test_event_types_are_translated(filename: str) -> None:
+    """Test each event type has a translation with a valid key."""
     strings = json.loads(
         Path("custom_components/abbfreeathome_ci", filename).read_text(encoding="utf-8")
     )
-    for key in VIRTUAL_DIMMER_KEYS:
-        kwargs = EVENT_DESCRIPTIONS[key]["entity_description_kwargs"]
+    for description in EVENT_DESCRIPTIONS.values():
+        kwargs = description["entity_description_kwargs"]
         translated = strings["entity"]["event"][kwargs["translation_key"]][
             "state_attributes"
         ]["event_type"]["state"]
-        assert set(translated) == set(kwargs["event_types"])
+        assert set(kwargs["event_types"]) <= set(translated)
         assert all(
             re.fullmatch(r"[a-z0-9]+(?:[_-][a-z0-9]+)*", event_type)
             for event_type in translated
