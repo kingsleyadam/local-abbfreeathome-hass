@@ -127,15 +127,20 @@ def test_select_options_are_translated(key: str) -> None:
 
     The library reports "unknown" while no forced position is known. It must
     not be selectable, so Home Assistant shows the entity state as unknown.
+    On a sub-device, the select uses the translation key with "_sub_device"
+    appended, whose name omits the channel name.
     """
     entity_description_kwargs = SELECT_DESCRIPTIONS[key]["entity_description_kwargs"]
-    strings = json.loads(STRINGS_PATH.read_text(encoding="utf-8"))
-    translation = strings["entity"]["select"][
-        entity_description_kwargs["translation_key"]
-    ]
+    translation_key = entity_description_kwargs["translation_key"]
+    strings = json.loads(STRINGS_PATH.read_text(encoding="utf-8"))["entity"]["select"]
 
     assert "unknown" not in entity_description_kwargs["options"]
-    assert set(entity_description_kwargs["options"]) == set(translation["state"])
+    for translation in (
+        strings[translation_key],
+        strings[f"{translation_key}_sub_device"],
+    ):
+        assert set(entity_description_kwargs["options"]) == set(translation["state"])
+    assert "{channel_name}" not in strings[f"{translation_key}_sub_device"]["name"]
 
 
 def _build_channel(device: Device, key: str, forced: str = "0") -> Base:
