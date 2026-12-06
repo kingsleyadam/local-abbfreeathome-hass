@@ -365,7 +365,7 @@
           "forced_closed": "[%key:common::state::closed%]"
         }
       },
-      "cover_actuator_sub_device": {
+      "cover_actuator_without_channel": {
         "name": "Forced Position",
         "state": {
           "deactivated": "Deactivated",
@@ -381,7 +381,7 @@
           "forced_off": "[%key:common::state::off%]"
         }
       },
-      "dimming_actuator_sub_device": {
+      "dimming_actuator_without_channel": {
         "name": "Forced Position",
         "state": {
           "deactivated": "Deactivated",
@@ -397,7 +397,7 @@
           "forced_off": "[%key:common::state::off%]"
         }
       },
-      "switch_actuator_sub_device": {
+      "switch_actuator_without_channel": {
         "name": "Forced Position",
         "state": {
           "deactivated": "Deactivated",

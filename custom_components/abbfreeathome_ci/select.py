@@ -30,7 +30,6 @@ from .entity import (
     FreeAtHomeEntity,
     async_setup_platform_entities,
     channel_entity_name,
-    is_sub_device_channel,
 )
 from .helpers import AnyDeviceInfo, async_get_sub_device_info
 
@@ -166,22 +165,24 @@ class FreeAtHomeSelectEntity(FreeAtHomeEntity, SelectEntity):
         self._sysap_serial_number = sysap_serial_number
         self._create_subdevices = create_subdevices
 
-        # A sub-device is named after its channel, so its select names only
-        # the feature.
-        if is_sub_device_channel(channel, create_subdevices):
+        # A sub-device is named after its channel, and a channel without a
+        # name of its own is named like its device, so the select then names
+        # only the feature. Home Assistant shows the device name in front.
+        channel_name = channel_entity_name(channel, create_subdevices)
+        if channel_name is None:
             entity_description_kwargs = {
                 **entity_description_kwargs,
                 "translation_key": (
-                    f"{entity_description_kwargs['translation_key']}_sub_device"
+                    f"{entity_description_kwargs['translation_key']}_without_channel"
                 ),
             }
 
         self.entity_description = SelectEntityDescription(
             has_entity_name=True,
-            name=channel_entity_name(channel, create_subdevices),
+            name=channel_name,
             translation_placeholders={
                 "channel_id": channel.channel_id,
-                "channel_name": channel.channel_name,
+                "channel_name": channel_name or "",
             },
             **entity_description_kwargs,
         )

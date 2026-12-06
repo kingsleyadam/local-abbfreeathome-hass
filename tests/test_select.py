@@ -127,8 +127,9 @@ def test_select_options_are_translated(key: str) -> None:
 
     The library reports "unknown" while no forced position is known. It must
     not be selectable, so Home Assistant shows the entity state as unknown.
-    On a sub-device, the select uses the translation key with "_sub_device"
-    appended, whose name omits the channel name.
+    On a sub-device, or for a channel named like its device, the select uses
+    the translation key with "_without_channel" appended, whose name omits the
+    channel name.
     """
     entity_description_kwargs = SELECT_DESCRIPTIONS[key]["entity_description_kwargs"]
     translation_key = entity_description_kwargs["translation_key"]
@@ -137,10 +138,10 @@ def test_select_options_are_translated(key: str) -> None:
     assert "unknown" not in entity_description_kwargs["options"]
     for translation in (
         strings[translation_key],
-        strings[f"{translation_key}_sub_device"],
+        strings[f"{translation_key}_without_channel"],
     ):
         assert set(entity_description_kwargs["options"]) == set(translation["state"])
-    assert "{channel_name}" not in strings[f"{translation_key}_sub_device"]["name"]
+    assert "{channel_name}" not in strings[f"{translation_key}_without_channel"]["name"]
 
 
 def _build_channel(device: Device, key: str, forced: str = "0") -> Base:
@@ -372,3 +373,43 @@ async def test_select_sub_device_names(
         assert hass.states.get(entity_id).name == (
             f"{channel.channel_name} Forced Position"
         )
+
+
+@pytest.mark.parametrize(
+    ("channel_name", "name"),
+    [
+        # A channel named like its device names only the feature.
+        ("Bathroom light", "Bathroom light Forced Position"),
+        # The device name in front of the channel name is not repeated.
+        ("Bathroom light Mirror", "Bathroom light Mirror Forced Position"),
+        ("Mirror", "Bathroom light Mirror Forced Position"),
+    ],
+)
+async def test_select_name_without_sub_devices(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+    channel_name: str,
+    name: str,
+) -> None:
+    """Test a select names its channel without repeating the device name."""
+    key = "SwitchActuatorForcedPosition"
+    case = SELECT_CASES[key]
+    channel = build_channel(
+        case.channel_class,
+        build_device(SERIAL, display_name="Bathroom light"),
+        case.channel_id,
+        channel_name=channel_name,
+        inputs={case.forced_input: "0"},
+        outputs={Pairing.AL_INFO_FORCE: "0"},
+    )
+
+    await setup_with_channels(
+        hass,
+        _entry_with_subdevices(mock_config_entry, False),
+        mock_free_at_home_settings,
+        [channel],
+    )
+
+    assert hass.states.get(_entity_id(entity_registry, key)).name == name
