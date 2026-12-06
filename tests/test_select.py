@@ -127,15 +127,21 @@ def test_select_options_are_translated(key: str) -> None:
 
     The library reports "unknown" while no forced position is known. It must
     not be selectable, so Home Assistant shows the entity state as unknown.
+    On a sub-device, or for a channel named like its device, the select uses
+    the translation key with "_without_channel" appended, whose name omits the
+    channel name.
     """
     entity_description_kwargs = SELECT_DESCRIPTIONS[key]["entity_description_kwargs"]
-    strings = json.loads(STRINGS_PATH.read_text(encoding="utf-8"))
-    translation = strings["entity"]["select"][
-        entity_description_kwargs["translation_key"]
-    ]
+    translation_key = entity_description_kwargs["translation_key"]
+    strings = json.loads(STRINGS_PATH.read_text(encoding="utf-8"))["entity"]["select"]
 
     assert "unknown" not in entity_description_kwargs["options"]
-    assert set(entity_description_kwargs["options"]) == set(translation["state"])
+    for translation in (
+        strings[translation_key],
+        strings[f"{translation_key}_without_channel"],
+    ):
+        assert set(entity_description_kwargs["options"]) == set(translation["state"])
+    assert "{channel_name}" not in strings[f"{translation_key}_without_channel"]["name"]
 
 
 def _build_channel(device: Device, key: str, forced: str = "0") -> Base:
@@ -272,11 +278,35 @@ async def test_select_removes_callback_on_unload(
     assert channel._callbacks == {"forced_position": set()}
 
 
+def _entry_with_subdevices(
+    mock_config_entry: MockConfigEntry, create_subdevices: bool
+) -> MockConfigEntry:
+    """Return a copy of the config entry with sub-devices enabled or disabled."""
+    return MockConfigEntry(
+        version=mock_config_entry.version,
+        minor_version=mock_config_entry.minor_version,
+        domain=DOMAIN,
+        title=mock_config_entry.title,
+        data={**mock_config_entry.data, CONF_CREATE_SUBDEVICES: create_subdevices},
+        source=mock_config_entry.source,
+        unique_id=mock_config_entry.unique_id,
+    )
+
+
 @pytest.mark.parametrize(
-    ("create_subdevices", "multi_device_identifier"),
+    ("create_subdevices", "multi_device_identifier", "name"),
     [
-        (False, (DOMAIN, SERIAL)),
-        (True, (DOMAIN, f"{SERIAL}_ch0004")),
+        (
+            False,
+            (DOMAIN, SERIAL),
+            "Runtime Device SwitchActuator ch0004 Forced Position",
+        ),
+        # The subdevice is named after the channel, so the select omits it.
+        (
+            True,
+            (DOMAIN, f"{SERIAL}_ch0004"),
+            "SwitchActuator ch0004 Forced Position",
+        ),
     ],
 )
 async def test_select_device(
@@ -287,18 +317,11 @@ async def test_select_device(
     device_registry: dr.DeviceRegistry,
     create_subdevices: bool,
     multi_device_identifier: tuple[str, str],
+    name: str,
 ) -> None:
     """Test a select of a multi-channel device belongs to a subdevice if enabled."""
     key = "SwitchActuatorForcedPosition"
-    entry = MockConfigEntry(
-        version=mock_config_entry.version,
-        minor_version=mock_config_entry.minor_version,
-        domain=DOMAIN,
-        title=mock_config_entry.title,
-        data={**mock_config_entry.data, CONF_CREATE_SUBDEVICES: create_subdevices},
-        source=mock_config_entry.source,
-        unique_id=mock_config_entry.unique_id,
-    )
+    entry = _entry_with_subdevices(mock_config_entry, create_subdevices)
     # A device without a room and with several channels is a multi-device.
     multi_device = build_device(SERIAL)
     multi_channel = _build_channel(multi_device, key)
@@ -321,6 +344,72 @@ async def test_select_device(
         return device_registry.async_get(entity_entry.device_id).identifiers
 
     assert device_identifiers(f"{SERIAL}_ch0004_{key}") == {multi_device_identifier}
+    assert hass.states.get(_entity_id(entity_registry, key)).name == name
     assert device_identifiers(f"ABB700000002_ch0004_{key}") == {
         (DOMAIN, "ABB700000002")
     }
+
+
+async def test_select_sub_device_names(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test every select on a sub-device omits the channel name it is named after."""
+    device = build_device(SERIAL)
+    channels = {key: _build_channel(device, key) for key in SELECT_CASES}
+    assert device.is_multi_device
+
+    await setup_with_channels(
+        hass,
+        _entry_with_subdevices(mock_config_entry, True),
+        mock_free_at_home_settings,
+        list(channels.values()),
+    )
+
+    for key, channel in channels.items():
+        entity_id = _entity_id(entity_registry, key)
+        assert hass.states.get(entity_id).name == (
+            f"{channel.channel_name} Forced Position"
+        )
+
+
+@pytest.mark.parametrize(
+    ("channel_name", "name"),
+    [
+        # A channel named like its device names only the feature.
+        ("Bathroom light", "Bathroom light Forced Position"),
+        # The device name in front of the channel name is not repeated.
+        ("Bathroom light Mirror", "Bathroom light Mirror Forced Position"),
+        ("Mirror", "Bathroom light Mirror Forced Position"),
+    ],
+)
+async def test_select_name_without_sub_devices(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+    channel_name: str,
+    name: str,
+) -> None:
+    """Test a select names its channel without repeating the device name."""
+    key = "SwitchActuatorForcedPosition"
+    case = SELECT_CASES[key]
+    channel = build_channel(
+        case.channel_class,
+        build_device(SERIAL, display_name="Bathroom light"),
+        case.channel_id,
+        channel_name=channel_name,
+        inputs={case.forced_input: "0"},
+        outputs={Pairing.AL_INFO_FORCE: "0"},
+    )
+
+    await setup_with_channels(
+        hass,
+        _entry_with_subdevices(mock_config_entry, False),
+        mock_free_at_home_settings,
+        [channel],
+    )
+
+    assert hass.states.get(_entity_id(entity_registry, key)).name == name

@@ -129,12 +129,16 @@ The config setup will include some options to help configure the integration.
 | Verify SSL Certificate                           | Enable SSL certificate verification. When disabled, HTTPS connections will not verify the server certificate.                            |
 | SSL Certificate File Path                        | File path to SSL certificate file to verify HTTPS/SSL connections.                                                                       |
 
+Sub-devices are named after their channel (for example `North blind`) and placed
+in the channel's room; a channel named like its physical device is named
+`<device> (<channel ID>)` instead. The channel's main entity takes the
+sub-device's name, and other entities add their feature, such as
+`North blind Forced Position`.
+
 On Home Assistant 2026.9 and later, sub-devices are child devices of their
-physical device. They are named after their channel (for example `ch0001`),
-and Home Assistant shows the physical device's name in front of it. Removing or
-disabling the physical device also removes or disables its sub-devices, and
-targeting it in an action includes the entities of its sub-devices. Existing
-sub-devices are converted and keep their device ID.
+physical device. Removing or disabling the physical device also removes or
+disables its sub-devices, and targeting it in an action includes the entities
+of its sub-devices. Existing sub-devices are converted and keep their device ID.
 
 ###### Example
 

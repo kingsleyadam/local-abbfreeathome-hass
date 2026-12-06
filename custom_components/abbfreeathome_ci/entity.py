@@ -59,36 +59,49 @@ def _strip_device_name(name: str, device_name: str) -> str | None:
     return rest
 
 
-def channel_entity_name(channel: Base, create_subdevices: bool) -> str | None:
-    """Return the name of an entity named after its channel.
+def _channel_own_name(channel: Base) -> str | None:
+    """Return the channel name without the device name in front.
 
-    Home Assistant shows the device name in front of the entity name, so the
-    device name is removed from the start of the channel name, repeatedly
-    because the SysAP may repeat it, as in "Switch 2 Switch 2 Left". If
-    nothing is left, the channel is the device's main feature and the entity
-    has no name of its own. A sub-device has a name of its own with the
-    channel ID, not the device name, so there the channel name is kept.
+    The device name is removed repeatedly, because the SysAP may repeat it, as
+    in "Switch 2 Switch 2 Left". None means the channel has no name of its
+    own: it is named like its device.
     """
     name = channel.channel_name
-    if create_subdevices and channel.device.is_multi_device:
-        return name
     while (stripped := _strip_device_name(name, channel.device_name)) is not None:
         name = stripped
     return name or None
 
 
-def main_feature_name(channel: Base, create_subdevices: bool) -> str | None:
-    """Return the name of a channel's main feature that has a translated name.
+def channel_has_own_name(channel: Base) -> bool:
+    """Return whether the channel has a name other than its device's.
 
-    The main feature, such as a window contact or a heating valve, is named
-    after its channel like an entity without a translated name, so the
-    channels of a multi-channel device can be told apart. On a channel without
-    a name of its own, one named like its device, this returns None and the
-    translated name, such as "Window", applies, also on a sub-device.
+    A channel's main feature with a translated name, such as a window contact
+    or a heating valve, is named after its channel like an entity without a
+    translated name only if this is true, so the channels of a multi-channel
+    device can be told apart. Otherwise the translated name, such as "Window",
+    applies, also on a sub-device.
     """
-    if channel_entity_name(channel, create_subdevices=False) is None:
+    return _channel_own_name(channel) is not None
+
+
+def is_sub_device_channel(channel: Base, create_subdevices: bool) -> bool:
+    """Return whether the channel's entities belong to a sub-device."""
+    return create_subdevices and channel.device.is_multi_device
+
+
+def channel_entity_name(channel: Base, create_subdevices: bool) -> str | None:
+    """Return the name of an entity named after its channel.
+
+    Home Assistant shows the device name in front of the entity name, so the
+    device name is removed from the start of the channel name. If nothing is
+    left, the channel is the device's main feature and the entity has no name
+    of its own. A sub-device is named after its channel, or after its device
+    and channel ID if the channel has no name of its own, so there the entity
+    has no name of its own either.
+    """
+    if is_sub_device_channel(channel, create_subdevices):
         return None
-    return channel_entity_name(channel, create_subdevices)
+    return _channel_own_name(channel)
 
 
 def channel_has_output(channel: Base, pairing: Pairing) -> bool:

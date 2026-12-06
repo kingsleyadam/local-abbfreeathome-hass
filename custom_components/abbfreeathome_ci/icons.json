@@ -77,6 +77,13 @@
           "forced_open": "mdi:arrow-up-bold-box"
         }
       },
+      "cover_actuator_without_channel": {
+        "default": "mdi:lock-open-variant-outline",
+        "state": {
+          "forced_closed": "mdi:arrow-down-bold-box",
+          "forced_open": "mdi:arrow-up-bold-box"
+        }
+      },
       "dimming_actuator": {
         "default": "mdi:lock-open-variant-outline",
         "state": {
@@ -84,7 +91,21 @@
           "forced_on": "mdi:lightbulb-on"
         }
       },
+      "dimming_actuator_without_channel": {
+        "default": "mdi:lock-open-variant-outline",
+        "state": {
+          "forced_off": "mdi:lightbulb-off",
+          "forced_on": "mdi:lightbulb-on"
+        }
+      },
       "switch_actuator": {
+        "default": "mdi:lock-open-variant-outline",
+        "state": {
+          "forced_off": "mdi:flash-off",
+          "forced_on": "mdi:flash"
+        }
+      },
+      "switch_actuator_without_channel": {
         "default": "mdi:lock-open-variant-outline",
         "state": {
           "forced_off": "mdi:flash-off",
