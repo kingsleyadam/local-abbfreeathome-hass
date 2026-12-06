@@ -277,6 +277,21 @@ async def test_select_removes_callback_on_unload(
     assert channel._callbacks == {"forced_position": set()}
 
 
+def _entry_with_subdevices(
+    mock_config_entry: MockConfigEntry, create_subdevices: bool
+) -> MockConfigEntry:
+    """Return a copy of the config entry with sub-devices enabled or disabled."""
+    return MockConfigEntry(
+        version=mock_config_entry.version,
+        minor_version=mock_config_entry.minor_version,
+        domain=DOMAIN,
+        title=mock_config_entry.title,
+        data={**mock_config_entry.data, CONF_CREATE_SUBDEVICES: create_subdevices},
+        source=mock_config_entry.source,
+        unique_id=mock_config_entry.unique_id,
+    )
+
+
 @pytest.mark.parametrize(
     ("create_subdevices", "multi_device_identifier", "name"),
     [
@@ -305,15 +320,7 @@ async def test_select_device(
 ) -> None:
     """Test a select of a multi-channel device belongs to a subdevice if enabled."""
     key = "SwitchActuatorForcedPosition"
-    entry = MockConfigEntry(
-        version=mock_config_entry.version,
-        minor_version=mock_config_entry.minor_version,
-        domain=DOMAIN,
-        title=mock_config_entry.title,
-        data={**mock_config_entry.data, CONF_CREATE_SUBDEVICES: create_subdevices},
-        source=mock_config_entry.source,
-        unique_id=mock_config_entry.unique_id,
-    )
+    entry = _entry_with_subdevices(mock_config_entry, create_subdevices)
     # A device without a room and with several channels is a multi-device.
     multi_device = build_device(SERIAL)
     multi_channel = _build_channel(multi_device, key)
@@ -340,3 +347,28 @@ async def test_select_device(
     assert device_identifiers(f"ABB700000002_ch0004_{key}") == {
         (DOMAIN, "ABB700000002")
     }
+
+
+async def test_select_sub_device_names(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test every select on a sub-device omits the channel name it is named after."""
+    device = build_device(SERIAL)
+    channels = {key: _build_channel(device, key) for key in SELECT_CASES}
+    assert device.is_multi_device
+
+    await setup_with_channels(
+        hass,
+        _entry_with_subdevices(mock_config_entry, True),
+        mock_free_at_home_settings,
+        list(channels.values()),
+    )
+
+    for key, channel in channels.items():
+        entity_id = _entity_id(entity_registry, key)
+        assert hass.states.get(entity_id).name == (
+            f"{channel.channel_name} Forced Position"
+        )
