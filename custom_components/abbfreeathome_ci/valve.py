@@ -18,7 +18,6 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.typing import UNDEFINED
 
 from .const import CONF_CREATE_SUBDEVICES, CONF_SERIAL, DOMAIN
 from .entity import (
@@ -26,7 +25,7 @@ from .entity import (
     FreeAtHomeEntity,
     async_setup_platform_entities,
     channel_entity_name,
-    main_feature_name,
+    channel_has_own_name,
 )
 from .helpers import AnyDeviceInfo, async_get_sub_device_info
 
@@ -135,11 +134,8 @@ class FreeAtHomeValveEntity(FreeAtHomeEntity, ValveEntity):
         )
         # Set _attr_name, because a translated name would override the
         # description's name.
-        if (
-            main_feature
-            and (name := main_feature_name(channel, create_subdevices)) is not UNDEFINED
-        ):
-            self._attr_name = name
+        if main_feature and channel_has_own_name(channel):
+            self._attr_name = channel_entity_name(channel, create_subdevices)
 
     async def async_added_to_hass(self) -> None:
         """Run when this Entity has been added to HA."""
