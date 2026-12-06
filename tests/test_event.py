@@ -213,7 +213,7 @@ EVENT_CASES = {
         "ch000b",
         datapoint="idp0000",
         value="1",
-        event_type="On",
+        event_type="on",
         inputs={
             Pairing.AL_CONTROLLER_ON_OFF_REQUEST: "0",
             Pairing.AL_ECO_ON_OFF: "0",
@@ -231,7 +231,7 @@ EVENT_CASES = {
         "ch000b",
         datapoint="idp0001",
         value="1",
-        event_type="On",
+        event_type="on",
     ),
     "EventVirtualRoomTemperatureControllerTargetTemperature": EventCase(
         VirtualRoomTemperatureController,
@@ -246,7 +246,7 @@ EVENT_CASES = {
         "ch000c",
         datapoint="idp0000",
         value="1",
-        event_type="On",
+        event_type="on",
         inputs={Pairing.AL_SWITCH_ON_OFF: "0"},
         outputs={Pairing.AL_INFO_ON_OFF: "0"},
     ),
@@ -466,6 +466,34 @@ async def test_event_repeated_request_fires_again(
 
 
 @pytest.mark.parametrize(
+    "key",
+    [
+        "EventVirtualRoomTemperatureControllerOnOff",
+        "EventVirtualRoomTemperatureControllerEcoOnOff",
+        "EventVirtualSwitchActuatorOnOff",
+    ],
+)
+async def test_event_on_off_request(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+    key: str,
+) -> None:
+    """Test an on/off request fires the lowercase on and off event types."""
+    channel = await _setup_channel(
+        hass, mock_config_entry, mock_free_at_home_settings, key
+    )
+    states = _track_states(hass, _entity_id(entity_registry, key))
+
+    _report(channel, key, "1")
+    _report(channel, key, "0")
+    await hass.async_block_till_done()
+
+    assert _fired(states) == [("on", None), ("off", None)]
+
+
+@pytest.mark.parametrize(
     ("key", "value", "event_type", "extra_data"),
     [
         ("EventVirtualDimmingActuatorOnOff", "1", "on", None),
@@ -639,21 +667,17 @@ async def test_event_ignores_virtual_dimmer_feedback(
 @pytest.mark.parametrize(
     "filename", ["strings.json", "translations/en.json", "translations/de.json"]
 )
-def test_virtual_dimmer_event_types_are_translated(filename: str) -> None:
-    """Test each event type of the virtual dimmer has a translation.
-
-    The virtual switch and room temperature controller fire "On" and "Off",
-    which their translations lack, so this checks the virtual dimmer only.
-    """
+def test_event_types_are_translated(filename: str) -> None:
+    """Test each event type has a translation with a valid key."""
     strings = json.loads(
         Path("custom_components/abbfreeathome_ci", filename).read_text(encoding="utf-8")
     )
-    for key in VIRTUAL_DIMMER_KEYS:
-        kwargs = EVENT_DESCRIPTIONS[key]["entity_description_kwargs"]
+    for description in EVENT_DESCRIPTIONS.values():
+        kwargs = description["entity_description_kwargs"]
         translated = strings["entity"]["event"][kwargs["translation_key"]][
             "state_attributes"
         ]["event_type"]["state"]
-        assert set(translated) == set(kwargs["event_types"])
+        assert set(kwargs["event_types"]) <= set(translated)
         assert all(
             re.fullmatch(r"[a-z0-9]+(?:[_-][a-z0-9]+)*", event_type)
             for event_type in translated
