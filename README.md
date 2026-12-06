@@ -17,7 +17,7 @@ Because of this, the integration will adhere to the strict [styling and code gui
 
 These are the prerequisites before being able to use this integration.
 
-- Home Assistant 2026.5 or newer
+- Home Assistant 2026.6 or newer
 - ABB-free@home System Access Point 2.0
 - System Access Point running version 2.6.0 or newer
 
