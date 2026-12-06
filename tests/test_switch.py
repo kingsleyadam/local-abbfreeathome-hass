@@ -626,9 +626,10 @@ async def test_switch_name_on_subdevice(
     mock_free_at_home_settings: MagicMock,
     entity_registry: er.EntityRegistry,
 ) -> None:
-    """Test a switch on a subdevice keeps its channel name.
+    """Test a switch on a subdevice takes the name of its subdevice.
 
-    The subdevice is named after the channel ID, not the device.
+    A channel named like its device names the subdevice after the device and
+    channel ID.
     """
     entry = MockConfigEntry(
         version=mock_config_entry.version,
@@ -658,7 +659,8 @@ async def test_switch_name_on_subdevice(
     entity_id = entity_registry.async_get_entity_id(
         SWITCH_DOMAIN, DOMAIN, f"{SERIAL}_ch0000_switch"
     )
-    assert entity_registry.async_get(entity_id).original_name == "Test light"
+    assert entity_registry.async_get(entity_id).original_name is None
+    assert hass.states.get(entity_id).name == "Test light (ch0000)"
 
 
 def test_switch_translation_key_fallback() -> None:

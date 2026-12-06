@@ -30,6 +30,7 @@ from .entity import (
     FreeAtHomeEntity,
     async_setup_platform_entities,
     channel_entity_name,
+    is_sub_device_channel,
 )
 from .helpers import AnyDeviceInfo, async_get_sub_device_info
 
@@ -164,6 +165,16 @@ class FreeAtHomeSelectEntity(FreeAtHomeEntity, SelectEntity):
         self._select_option_method = select_option_method
         self._sysap_serial_number = sysap_serial_number
         self._create_subdevices = create_subdevices
+
+        # A sub-device is named after its channel, so its select names only
+        # the feature.
+        if is_sub_device_channel(channel, create_subdevices):
+            entity_description_kwargs = {
+                **entity_description_kwargs,
+                "translation_key": (
+                    f"{entity_description_kwargs['translation_key']}_sub_device"
+                ),
+            }
 
         self.entity_description = SelectEntityDescription(
             has_entity_name=True,

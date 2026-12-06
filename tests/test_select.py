@@ -273,10 +273,19 @@ async def test_select_removes_callback_on_unload(
 
 
 @pytest.mark.parametrize(
-    ("create_subdevices", "multi_device_identifier"),
+    ("create_subdevices", "multi_device_identifier", "name"),
     [
-        (False, (DOMAIN, SERIAL)),
-        (True, (DOMAIN, f"{SERIAL}_ch0004")),
+        (
+            False,
+            (DOMAIN, SERIAL),
+            "Runtime Device SwitchActuator ch0004 Forced Position",
+        ),
+        # The subdevice is named after the channel, so the select omits it.
+        (
+            True,
+            (DOMAIN, f"{SERIAL}_ch0004"),
+            "SwitchActuator ch0004 Forced Position",
+        ),
     ],
 )
 async def test_select_device(
@@ -287,6 +296,7 @@ async def test_select_device(
     device_registry: dr.DeviceRegistry,
     create_subdevices: bool,
     multi_device_identifier: tuple[str, str],
+    name: str,
 ) -> None:
     """Test a select of a multi-channel device belongs to a subdevice if enabled."""
     key = "SwitchActuatorForcedPosition"
@@ -321,6 +331,7 @@ async def test_select_device(
         return device_registry.async_get(entity_entry.device_id).identifiers
 
     assert device_identifiers(f"{SERIAL}_ch0004_{key}") == {multi_device_identifier}
+    assert hass.states.get(_entity_id(entity_registry, key)).name == name
     assert device_identifiers(f"ABB700000002_ch0004_{key}") == {
         (DOMAIN, "ABB700000002")
     }

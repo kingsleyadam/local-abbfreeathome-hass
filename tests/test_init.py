@@ -1885,8 +1885,9 @@ async def test_sub_devices_linked_to_parent_device(
 ) -> None:
     """Test channel sub-devices are linked to their device and removed with it.
 
-    An existing sub-device keeps its device id, area, and user-defined name. With
-    HA 2026.9+ sub-devices are child devices named after their channel.
+    An existing sub-device keeps its device id, area, and user-defined name.
+    Sub-devices are named after their channel; with HA 2026.9+ they are child
+    devices.
     """
     entry = MockConfigEntry(
         version=mock_config_entry.version,
@@ -1951,13 +1952,12 @@ async def test_sub_devices_linked_to_parent_device(
             assert sub_device.id == old_sub_device.id
             assert sub_device.area_id == area.id
             assert sub_device.name_by_user == "Ceiling light"
+        assert sub_device.name == f"Trigger {channel_id}"
         # compat: homeassistant<2026.9 - child devices were added
         if child_devices_supported:
             assert sub_device.parent_device_id == parent_device.id
-            assert sub_device.name == channel_id
         else:
             assert sub_device.via_device_id == parent_device.id
-            assert sub_device.name == f"Runtime Device ({channel_id})"
 
     devices_changed(
         mock_fah, DevicesChangedEvent(removed_device_serials=("ABB700000001",))

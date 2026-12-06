@@ -100,19 +100,29 @@ async def test_via_device_kwargs_links_devices_in_registry(
     assert child_device.via_device_id == parent_device.id
 
 
-def _sub_device_channel() -> Mock:
+def _sub_device_channel(channel_name: str = "North blind") -> Mock:
     """Return a channel of a multi-device."""
     return Mock(
         device_serial="ABB700000001",
         channel_id="ch0001",
+        channel_name=channel_name,
         device_name="Actuator",
         room_name="Kitchen",
         device=Mock(device_id="B002"),
     )
 
 
+@pytest.mark.parametrize(
+    ("channel_name", "name"),
+    [
+        ("North blind", "North blind"),
+        ("Actuator Left", "Actuator Left"),
+        # A channel named like its device has no name of its own.
+        ("Actuator", "Actuator (ch0001)"),
+    ],
+)
 async def test_sub_device_info_uses_child_device(
-    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, channel_name: str, name: str
 ) -> None:
     """Test a child device named after its channel is used when supported."""
     mock_child_device_info = MagicMock()
@@ -123,14 +133,16 @@ async def test_sub_device_info_uses_child_device(
         "custom_components.abbfreeathome_ci.helpers.dr.async_get",
         return_value=mock_device_registry,
     ):
-        result = async_get_sub_device_info(hass, "ENTRY123", _sub_device_channel())
+        result = async_get_sub_device_info(
+            hass, "ENTRY123", _sub_device_channel(channel_name)
+        )
 
     mock_device_registry.async_get_device_by_identifier.assert_called_once_with(
         (DOMAIN, "ABB700000001"), "ENTRY123"
     )
     mock_child_device_info.assert_called_once_with(
         identifiers={(DOMAIN, "ABB700000001_ch0001")},
-        name="ch0001",
+        name=name,
         parent_device_id=(
             mock_device_registry.async_get_device_by_identifier.return_value.id
         ),
@@ -181,7 +193,7 @@ async def test_sub_device_info_falls_back_to_linked_device(
     mock_via_device_kwargs.assert_called_once_with(hass, "ENTRY123", "ABB700000001")
     assert result == dr.DeviceInfo(
         identifiers={(DOMAIN, "ABB700000001_ch0001")},
-        name="Actuator (ch0001)",
+        name="North blind",
         manufacturer=MANUFACTURER,
         serial_number="ABB700000001_ch0001",
         hw_version="B002 (sub)",

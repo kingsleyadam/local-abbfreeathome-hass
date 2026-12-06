@@ -434,8 +434,9 @@ async def test_binary_sensor_device(
     ("create_subdevices", "names"),
     [
         (False, ["Window", "Front door", "Back door"]),
-        # A subdevice is named after the channel ID, so the channel name stays.
-        (True, ["Window", "Binary input Front door", "Back door"]),
+        # A sub-device is named after its channel, so the main feature takes
+        # its name, unless the channel has no name of its own.
+        (True, ["Window", None, None]),
     ],
 )
 async def test_binary_sensor_main_feature_names(

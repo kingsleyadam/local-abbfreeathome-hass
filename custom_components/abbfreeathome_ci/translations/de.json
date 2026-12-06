@@ -365,6 +365,14 @@
           "forced_closed": "Geschlossen"
         }
       },
+      "cover_actuator_sub_device": {
+        "name": "Zwangsstellung",
+        "state": {
+          "deactivated": "Deaktiviert",
+          "forced_open": "Offen",
+          "forced_closed": "Geschlossen"
+        }
+      },
       "dimming_actuator": {
         "name": "{channel_name} Zwangsstellung",
         "state": {
@@ -373,8 +381,24 @@
           "forced_off": "Aus"
         }
       },
+      "dimming_actuator_sub_device": {
+        "name": "Zwangsstellung",
+        "state": {
+          "deactivated": "Deaktiviert",
+          "forced_on": "Ein",
+          "forced_off": "Aus"
+        }
+      },
       "switch_actuator": {
         "name": "{channel_name} Zwangsstellung",
+        "state": {
+          "deactivated": "Deaktiviert",
+          "forced_on": "Ein",
+          "forced_off": "Aus"
+        }
+      },
+      "switch_actuator_sub_device": {
+        "name": "Zwangsstellung",
         "state": {
           "deactivated": "Deaktiviert",
           "forced_on": "Ein",
