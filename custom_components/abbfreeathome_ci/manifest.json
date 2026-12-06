@@ -12,7 +12,7 @@
   "loggers": ["abbfreeathome"],
   "requirements": ["local-abbfreeathome==3.14.1"],
   "ssdp": [],
-  "version": "1.20.1",
+  "version": "1.21.0",
   "zeroconf": [
     {
       "type": "_http._tcp.local.",
