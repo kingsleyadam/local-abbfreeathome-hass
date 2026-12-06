@@ -466,6 +466,34 @@ async def test_event_repeated_request_fires_again(
 
 
 @pytest.mark.parametrize(
+    "key",
+    [
+        "EventVirtualRoomTemperatureControllerOnOff",
+        "EventVirtualRoomTemperatureControllerEcoOnOff",
+        "EventVirtualSwitchActuatorOnOff",
+    ],
+)
+async def test_event_on_off_request(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+    key: str,
+) -> None:
+    """Test an on/off request fires the lowercase on and off event types."""
+    channel = await _setup_channel(
+        hass, mock_config_entry, mock_free_at_home_settings, key
+    )
+    states = _track_states(hass, _entity_id(entity_registry, key))
+
+    _report(channel, key, "1")
+    _report(channel, key, "0")
+    await hass.async_block_till_done()
+
+    assert _fired(states) == [("on", None), ("off", None)]
+
+
+@pytest.mark.parametrize(
     ("key", "value", "event_type", "extra_data"),
     [
         ("EventVirtualDimmingActuatorOnOff", "1", "on", None),
