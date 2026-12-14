@@ -124,7 +124,21 @@
     },
     "event": {
       "blind_sensor": {
-        "name": "Rollladen Ereignis ({channel_id})",
+        "name": "{channel_name} Rollladen Ereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "step_up": "Schritt nach oben/Stopp",
+              "step_down": "Schritt nach unten/Stopp",
+              "move_up": "Nach oben",
+              "move_down": "Nach unten"
+            }
+          }
+        }
+      },
+      "blind_sensor_without_channel": {
+        "name": "Rollladen Ereignis",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -138,7 +152,17 @@
         }
       },
       "cover_actuator_requested_position": {
-        "name": "Angeforderte Position ({channel_id})",
+        "name": "{channel_name} Angeforderte Position",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "requested_position": "Angeforderte Position"
+            }
+          }
+        }
+      },
+      "cover_actuator_requested_position_without_channel": {
+        "name": "Angeforderte Position",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -158,7 +182,23 @@
         }
       },
       "dimming_sensor": {
-        "name": "Dimm Ereignis ({channel_id})",
+        "name": "{channel_name} Dimm Ereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "on": "Ein",
+              "off": "Aus",
+              "longpress_up": "Aufdimmen",
+              "longpress_up_release": "Aufdimmen Loslassen",
+              "longpress_down": "Herunterdimmen",
+              "longpress_down_release": "Herunterdimmen Loslassen"
+            }
+          }
+        }
+      },
+      "dimming_sensor_without_channel": {
+        "name": "Dimm Ereignis",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -174,7 +214,19 @@
         }
       },
       "force_on_off_sensor": {
-        "name": "Zwang Ereignis ({channel_id})",
+        "name": "{channel_name} Zwang Ereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "on": "Ein",
+              "off": "Aus"
+            }
+          }
+        }
+      },
+      "force_on_off_sensor_without_channel": {
+        "name": "Zwang Ereignis",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -186,7 +238,19 @@
         }
       },
       "staircase_light_sensor": {
-        "name": "Zeitimpuls Ereignis ({channel_id})",
+        "name": "{channel_name} Zeitimpuls Ereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "on": "Ein",
+              "off": "Aus"
+            }
+          }
+        }
+      },
+      "staircase_light_sensor_without_channel": {
+        "name": "Zeitimpuls Ereignis",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -198,7 +262,19 @@
         }
       },
       "switch_sensor": {
-        "name": "Schalt Ereignis ({channel_id})",
+        "name": "{channel_name} Schalt Ereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "on": "Ein",
+              "off": "Aus"
+            }
+          }
+        }
+      },
+      "switch_sensor_without_channel": {
+        "name": "Schalt Ereignis",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -210,7 +286,19 @@
         }
       },
       "virtual_room_temperature_controller_onoff": {
-        "name": "Virtuelles RTC Ereignis ({channel_id})",
+        "name": "{channel_name} Virtuelles RTC Ereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "on": "Ein",
+              "off": "Aus"
+            }
+          }
+        }
+      },
+      "virtual_room_temperature_controller_onoff_without_channel": {
+        "name": "Virtuelles RTC Ereignis",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -222,7 +310,18 @@
         }
       },
       "virtual_room_temperature_controller_target_temperature": {
-        "name": "Virtuelles RTC Ereignis Ziel Temperatur ({channel_id})",
+        "name": "{channel_name} Virtuelles RTC Ereignis Ziel Temperatur",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "requested_target_temperature": "Ziel Temperatur"
+            }
+          }
+        }
+      },
+      "virtual_room_temperature_controller_target_temperature_without_channel": {
+        "name": "Virtuelles RTC Ereignis Ziel Temperatur",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -233,7 +332,19 @@
         }
       },
       "virtual_room_temperature_controller_ecoonoff": {
-        "name": "Virtelles RTC Ereignis Eco Modus ({channel_id})",
+        "name": "{channel_name} Virtuelles RTC Ereignis Eco Modus",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "on": "Ein",
+              "off": "Aus"
+            }
+          }
+        }
+      },
+      "virtual_room_temperature_controller_ecoonoff_without_channel": {
+        "name": "Virtuelles RTC Ereignis Eco Modus",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -245,7 +356,18 @@
         }
       },
       "virtual_dimming_actuator_onoff": {
-        "name": "Virtuelle Dimmer-Schaltanforderung ({channel_id})",
+        "name": "{channel_name} Virtuelle Dimmer-Schaltanforderung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "on": "Ein",
+              "off": "Aus"
+            }
+          }
+        }
+      },
+      "virtual_dimming_actuator_onoff_without_channel": {
+        "name": "Virtuelle Dimmer-Schaltanforderung",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -256,7 +378,23 @@
         }
       },
       "virtual_dimming_actuator_dimming": {
-        "name": "Virtuelle Dimmer-Dimmanforderung ({channel_id})",
+        "name": "{channel_name} Virtuelle Dimmer-Dimmanforderung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "longpress_up": "Hochdimmen",
+              "longpress_up_release": "Hochdimmen losgelassen",
+              "longpress_down": "Herunterdimmen",
+              "longpress_down_release": "Herunterdimmen losgelassen",
+              "step_up": "Schrittweise hochdimmen",
+              "step_down": "Schrittweise herunterdimmen",
+              "stop": "Dimmen stoppen"
+            }
+          }
+        }
+      },
+      "virtual_dimming_actuator_dimming_without_channel": {
+        "name": "Virtuelle Dimmer-Dimmanforderung",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -272,7 +410,17 @@
         }
       },
       "virtual_dimming_actuator_brightness": {
-        "name": "Virtuelle Dimmer-Helligkeitsanforderung ({channel_id})",
+        "name": "{channel_name} Virtuelle Dimmer-Helligkeitsanforderung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "requested_brightness": "Angeforderte Helligkeit"
+            }
+          }
+        }
+      },
+      "virtual_dimming_actuator_brightness_without_channel": {
+        "name": "Virtuelle Dimmer-Helligkeitsanforderung",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -282,7 +430,19 @@
         }
       },
       "virtual_switch_actuator_onoff": {
-        "name": "Virtuelles Schalt Ereignis ({channel_id})",
+        "name": "{channel_name} Virtuelles Schalt Ereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "on": "Ein",
+              "off": "Aus"
+            }
+          }
+        }
+      },
+      "virtual_switch_actuator_onoff_without_channel": {
+        "name": "Virtuelles Schalt Ereignis",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -457,7 +617,10 @@
         "name": "Sperre Bewegungsmelder"
       },
       "sensor_led": {
-        "name": "LED ({channel_id})"
+        "name": "{channel_name} LED"
+      },
+      "sensor_led_without_channel": {
+        "name": "LED"
       },
       "virtual_brightness_sensor": {
         "name": "Virtueller Helligkeitsalarm"

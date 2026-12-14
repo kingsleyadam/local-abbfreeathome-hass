@@ -104,6 +104,31 @@ def channel_entity_name(channel: Base, create_subdevices: bool) -> str | None:
     return _channel_own_name(channel)
 
 
+def channel_label(channel: Base, create_subdevices: bool) -> str | None:
+    """Return the name that tells a channel's feature apart on its device.
+
+    Events and the LED switches of sensor units name the channel in front of
+    the feature, such as "Left Switch Event", only on a device with several
+    channels, without the device name Home Assistant shows in front. None
+    means the feature needs no channel name: on a sub-device, which is named
+    after its channel, and on a device with a single channel, whose name,
+    such as the SysAP default "Rocker" of sensor units, tells nothing apart.
+    A channel named like its device or like another of the device's channels
+    is told apart by its channel ID, because some devices report all their
+    rockers under the device name.
+    """
+    if is_sub_device_channel(channel, create_subdevices):
+        return None
+    channels = channel.device.channels.values()
+    if len(channels) < 2:
+        return None
+    own_name = _channel_own_name(channel)
+    own_names = [_channel_own_name(other) for other in channels]
+    if own_name is None or own_names.count(own_name) > 1:
+        return channel.channel_id
+    return own_name
+
+
 def channel_has_output(channel: Base, pairing: Pairing) -> bool:
     """Return whether the channel has the output with the pairing."""
     try:

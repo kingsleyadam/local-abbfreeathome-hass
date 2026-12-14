@@ -30,37 +30,73 @@
       "blind_sensor": {
         "default": "mdi:window-shutter"
       },
+      "blind_sensor_without_channel": {
+        "default": "mdi:window-shutter"
+      },
       "cover_actuator_requested_position": {
+        "default": "mdi:window-shutter-settings"
+      },
+      "cover_actuator_requested_position_without_channel": {
         "default": "mdi:window-shutter-settings"
       },
       "dimming_sensor": {
         "default": "mdi:brightness-6"
       },
+      "dimming_sensor_without_channel": {
+        "default": "mdi:brightness-6"
+      },
       "force_on_off_sensor": {
+        "default": "mdi:electric-switch"
+      },
+      "force_on_off_sensor_without_channel": {
         "default": "mdi:electric-switch"
       },
       "staircase_light_sensor": {
         "default": "mdi:timer-outline"
       },
+      "staircase_light_sensor_without_channel": {
+        "default": "mdi:timer-outline"
+      },
       "virtual_room_temperature_controller_ecoonoff": {
+        "default": "mdi:leaf"
+      },
+      "virtual_room_temperature_controller_ecoonoff_without_channel": {
         "default": "mdi:leaf"
       },
       "virtual_room_temperature_controller_onoff": {
         "default": "mdi:thermostat"
       },
+      "virtual_room_temperature_controller_onoff_without_channel": {
+        "default": "mdi:thermostat"
+      },
       "virtual_room_temperature_controller_target_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "virtual_room_temperature_controller_target_temperature_without_channel": {
         "default": "mdi:thermometer"
       },
       "virtual_dimming_actuator_onoff": {
         "default": "mdi:toggle-switch-outline"
       },
+      "virtual_dimming_actuator_onoff_without_channel": {
+        "default": "mdi:toggle-switch-outline"
+      },
       "virtual_dimming_actuator_dimming": {
+        "default": "mdi:brightness-6"
+      },
+      "virtual_dimming_actuator_dimming_without_channel": {
         "default": "mdi:brightness-6"
       },
       "virtual_dimming_actuator_brightness": {
         "default": "mdi:brightness-percent"
       },
+      "virtual_dimming_actuator_brightness_without_channel": {
+        "default": "mdi:brightness-percent"
+      },
       "virtual_switch_actuator_onoff": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "virtual_switch_actuator_onoff_without_channel": {
         "default": "mdi:toggle-switch-outline"
       }
     },
@@ -145,6 +181,12 @@
         }
       },
       "sensor_led": {
+        "default": "mdi:led-off",
+        "state": {
+          "on": "mdi:led-on"
+        }
+      },
+      "sensor_led_without_channel": {
         "default": "mdi:led-off",
         "state": {
           "on": "mdi:led-on"

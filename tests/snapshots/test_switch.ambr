@@ -3,7 +3,7 @@
   dict({
     'attributes': dict({
       'device_class': 'switch',
-      'friendly_name': 'Runtime Device LED (ch0000)',
+      'friendly_name': 'Runtime Device DimmingSensor ch0000 LED',
     }),
     'capabilities': None,
     'device': list([
@@ -17,7 +17,7 @@
     'has_entity_name': True,
     'original_device_class': <SwitchDeviceClass.SWITCH: 'switch'>,
     'original_icon': None,
-    'original_name': 'LED (ch0000)',
+    'original_name': 'DimmingSensor ch0000 LED',
     'state': 'on',
     'supported_features': 0,
     'translation_key': 'sensor_led',
@@ -78,7 +78,7 @@
   dict({
     'attributes': dict({
       'device_class': 'switch',
-      'friendly_name': 'Runtime Device LED (ch0003)',
+      'friendly_name': 'Runtime Device SwitchSensor ch0003 LED',
     }),
     'capabilities': None,
     'device': list([
@@ -92,7 +92,7 @@
     'has_entity_name': True,
     'original_device_class': <SwitchDeviceClass.SWITCH: 'switch'>,
     'original_icon': None,
-    'original_name': 'LED (ch0003)',
+    'original_name': 'SwitchSensor ch0003 LED',
     'state': 'on',
     'supported_features': 0,
     'translation_key': 'sensor_led',

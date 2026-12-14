@@ -41,9 +41,13 @@ from .entity import (
     FreeAtHomeEntity,
     async_setup_platform_entities,
     channel_entity_name,
+    channel_label,
 )
 from .helpers import AnyDeviceInfo, async_get_sub_device_info
 
+# Switches with "names_channel" tell the channels of a device apart: their
+# translated name has the channel_label() in front, and the translation key with
+# "_without_channel" appended names only the feature where no label is needed.
 SWITCH_DESCRIPTIONS = {
     "DimmingSensorLed": {
         "channel_class": DimmingSensor,
@@ -52,6 +56,7 @@ SWITCH_DESCRIPTIONS = {
             "device_class": SwitchDeviceClass.SWITCH,
             "translation_key": "sensor_led",
         },
+        "names_channel": True,
     },
     "SwitchActuator": {
         "channel_class": SwitchActuator,
@@ -74,6 +79,7 @@ SWITCH_DESCRIPTIONS = {
             "device_class": SwitchDeviceClass.SWITCH,
             "translation_key": "sensor_led",
         },
+        "names_channel": True,
     },
     "VirtualBrightessSensorAlarm": {
         "channel_class": VirtualBrightnessSensor,
@@ -172,6 +178,7 @@ async def async_setup_entry(
                 | description.get("entity_description_kwargs"),
                 sysap_serial_number=entry.data[CONF_SERIAL],
                 create_subdevices=entry.data[CONF_CREATE_SUBDEVICES],
+                names_channel=description.get("names_channel", False),
             )
             for key, description in SWITCH_DESCRIPTIONS.items()
             for channel in get_channels(description.get("channel_class"))
@@ -203,6 +210,7 @@ class FreeAtHomeSwitchEntity(FreeAtHomeEntity, SwitchEntity):
         entity_description_kwargs: dict[str, Any],
         sysap_serial_number: str,
         create_subdevices: bool,
+        names_channel: bool = False,
     ) -> None:
         """Initialize the switch."""
         super().__init__()
@@ -211,10 +219,22 @@ class FreeAtHomeSwitchEntity(FreeAtHomeEntity, SwitchEntity):
         self._sysap_serial_number = sysap_serial_number
         self._create_subdevices = create_subdevices
 
+        label = channel_label(channel, create_subdevices)
+        if names_channel and label is None:
+            entity_description_kwargs = {
+                **entity_description_kwargs,
+                "translation_key": (
+                    f"{entity_description_kwargs['translation_key']}_without_channel"
+                ),
+            }
+
         self.entity_description = SwitchEntityDescription(
             has_entity_name=True,
             name=channel_entity_name(channel, create_subdevices),
-            translation_placeholders={"channel_id": channel.channel_id},
+            translation_placeholders={
+                "channel_id": channel.channel_id,
+                "channel_name": label or "",
+            },
             **entity_description_kwargs,
         )
 

@@ -47,9 +47,13 @@ from .entity import (
     FreeAtHomeEntity,
     async_setup_platform_entities,
     channel_entity_name,
+    channel_label,
 )
 from .helpers import AnyDeviceInfo, async_get_sub_device_info
 
+# Events with "names_channel" tell the channels of a device apart: their
+# translated name has the channel_label() in front, and the translation key with
+# "_without_channel" appended names only the feature where no label is needed.
 EVENT_DESCRIPTIONS = {
     "EventVirtualDimmingActuatorOnOff": {
         "channel_class": VirtualDimmingActuator,
@@ -64,6 +68,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": ["on", "off"],
             "translation_key": "virtual_dimming_actuator_onoff",
         },
+        "names_channel": True,
     },
     "EventVirtualDimmingActuatorDimming": {
         "channel_class": VirtualDimmingActuator,
@@ -82,6 +87,7 @@ EVENT_DESCRIPTIONS = {
             ],
             "translation_key": "virtual_dimming_actuator_dimming",
         },
+        "names_channel": True,
     },
     "EventVirtualDimmingActuatorBrightness": {
         "channel_class": VirtualDimmingActuator,
@@ -95,6 +101,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": ["requested_brightness"],
             "translation_key": "virtual_dimming_actuator_brightness",
         },
+        "names_channel": True,
         "extra_data": "requested_brightness",
     },
     **{
@@ -110,6 +117,7 @@ EVENT_DESCRIPTIONS = {
                 "event_types": ["requested_position"],
                 "translation_key": "cover_actuator_requested_position",
             },
+            "names_channel": True,
             "extra_data": "target_position",
             # The library uses 0 = open; Home Assistant uses 0 = closed.
             "extra_data_callback": lambda position: 100 - position,
@@ -130,6 +138,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": [state.name for state in BlindSensorState],
             "translation_key": "blind_sensor",
         },
+        "names_channel": True,
     },
     "EventDesDoorRingingSensorActivated": {
         "channel_class": DesDoorRingingSensor,
@@ -166,6 +175,7 @@ EVENT_DESCRIPTIONS = {
             ),
             "translation_key": "dimming_sensor",
         },
+        "names_channel": True,
     },
     "EventForceOnOffSensorOnOff": {
         "channel_class": ForceOnOffSensor,
@@ -176,6 +186,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": [state.name for state in ForceOnOffSensorState],
             "translation_key": "force_on_off_sensor",
         },
+        "names_channel": True,
     },
     "EventStaircaseLightSensorOnOff": {
         "channel_class": StaircaseLightSensor,
@@ -186,6 +197,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": [state.name for state in SwitchSensorState],
             "translation_key": "staircase_light_sensor",
         },
+        "names_channel": True,
     },
     "EventSwitchSensorOnOff": {
         "channel_class": SwitchSensor,
@@ -196,6 +208,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": [state.name for state in SwitchSensorState],
             "translation_key": "switch_sensor",
         },
+        "names_channel": True,
     },
     "EventVirtualRoomTemperatureControllerOnOff": {
         "channel_class": VirtualRoomTemperatureController,
@@ -208,6 +221,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": ["on", "off"],
             "translation_key": "virtual_room_temperature_controller_onoff",
         },
+        "names_channel": True,
     },
     "EventVirtualRoomTemperatureControllerEcoOnOff": {
         "channel_class": VirtualRoomTemperatureController,
@@ -220,6 +234,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": ["on", "off"],
             "translation_key": "virtual_room_temperature_controller_ecoonoff",
         },
+        "names_channel": True,
     },
     "EventVirtualRoomTemperatureControllerTargetTemperature": {
         "channel_class": VirtualRoomTemperatureController,
@@ -231,6 +246,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": ["requested_target_temperature"],
             "translation_key": "virtual_room_temperature_controller_target_temperature",
         },
+        "names_channel": True,
         "extra_data": "requested_target_temperature",
     },
     "EventVirtualSwitchActuatorOnOff": {
@@ -244,6 +260,7 @@ EVENT_DESCRIPTIONS = {
             "event_types": ["on", "off"],
             "translation_key": "virtual_switch_actuator_onoff",
         },
+        "names_channel": True,
     },
 }
 
@@ -269,6 +286,7 @@ async def async_setup_entry(
                 if "extra_data" in description
                 else None,
                 extra_data_callback=description.get("extra_data_callback"),
+                names_channel=description.get("names_channel", False),
             )
             for key, description in EVENT_DESCRIPTIONS.items()
             for channel in get_channels(description.get("channel_class"))
@@ -301,6 +319,7 @@ class FreeAtHomeEventEntity(FreeAtHomeEntity, EventEntity):
         event_type_callback: callback,
         extra_data: str | None = None,
         extra_data_callback: Callable[[Any], Any] | None = None,
+        names_channel: bool = False,
     ) -> None:
         """Initialize the event entity."""
         super().__init__()
@@ -312,10 +331,22 @@ class FreeAtHomeEventEntity(FreeAtHomeEntity, EventEntity):
         self._extra_data = extra_data
         self._extra_data_callback = extra_data_callback
 
+        label = channel_label(channel, create_subdevices)
+        if names_channel and label is None:
+            entity_description_kwargs = {
+                **entity_description_kwargs,
+                "translation_key": (
+                    f"{entity_description_kwargs['translation_key']}_without_channel"
+                ),
+            }
+
         self.entity_description = EventEntityDescription(
             has_entity_name=True,
             name=channel_entity_name(channel, create_subdevices),
-            translation_placeholders={"channel_id": channel.channel_id},
+            translation_placeholders={
+                "channel_id": channel.channel_id,
+                "channel_name": label or "",
+            },
             **entity_description_kwargs,
         )
 
