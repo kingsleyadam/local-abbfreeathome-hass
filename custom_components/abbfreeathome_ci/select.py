@@ -30,6 +30,7 @@ from .entity import (
     FreeAtHomeEntity,
     async_setup_platform_entities,
     channel_entity_name,
+    with_channel_name,
 )
 from .helpers import AnyDeviceInfo, async_get_sub_device_info
 
@@ -169,22 +170,10 @@ class FreeAtHomeSelectEntity(FreeAtHomeEntity, SelectEntity):
         # name of its own is named like its device, so the select then names
         # only the feature. Home Assistant shows the device name in front.
         channel_name = channel_entity_name(channel, create_subdevices)
-        if channel_name is None:
-            entity_description_kwargs = {
-                **entity_description_kwargs,
-                "translation_key": (
-                    f"{entity_description_kwargs['translation_key']}_without_channel"
-                ),
-            }
-
         self.entity_description = SelectEntityDescription(
             has_entity_name=True,
             name=channel_name,
-            translation_placeholders={
-                "channel_id": channel.channel_id,
-                "channel_name": channel_name or "",
-            },
-            **entity_description_kwargs,
+            **with_channel_name(entity_description_kwargs, channel_name),
         )
 
     async def async_added_to_hass(self) -> None:

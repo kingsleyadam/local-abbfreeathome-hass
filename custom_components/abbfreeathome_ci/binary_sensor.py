@@ -188,7 +188,6 @@ class FreeAtHomeBinarySensorEntity(FreeAtHomeEntity, BinarySensorEntity):
         self.entity_description = BinarySensorEntityDescription(
             has_entity_name=True,
             name=channel_entity_name(channel, create_subdevices),
-            translation_placeholders={"channel_id": channel.channel_id},
             **entity_description_kwargs,
         )
         # Set _attr_name, because a translated name would override the

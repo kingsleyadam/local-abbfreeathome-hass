@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 import logging
+from typing import Any
 
 from abbfreeathome import FreeAtHome
 from abbfreeathome.bin.pairing import Pairing
@@ -127,6 +128,28 @@ def channel_label(channel: Base, create_subdevices: bool) -> str | None:
     if own_name is None or own_names.count(own_name) > 1:
         return channel.channel_id
     return own_name
+
+
+def with_channel_name(
+    entity_description_kwargs: dict[str, Any], channel_name: str | None
+) -> dict[str, Any]:
+    """Return entity description arguments that name the channel in front.
+
+    The translated name of the description's translation key has
+    {channel_name} in front, which channel_name fills. Without a channel name,
+    the translation key with "_without_channel" appended names only the
+    feature.
+    """
+    if channel_name is None:
+        translation_key = entity_description_kwargs["translation_key"]
+        return {
+            **entity_description_kwargs,
+            "translation_key": f"{translation_key}_without_channel",
+        }
+    return {
+        **entity_description_kwargs,
+        "translation_placeholders": {"channel_name": channel_name},
+    }
 
 
 def channel_has_output(channel: Base, pairing: Pairing) -> bool:

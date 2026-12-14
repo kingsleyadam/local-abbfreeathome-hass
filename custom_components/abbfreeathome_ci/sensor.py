@@ -399,7 +399,6 @@ class FreeAtHomeSensorEntity(FreeAtHomeEntity, SensorEntity):
         self.entity_description = SensorEntityDescription(
             has_entity_name=True,
             name=channel_entity_name(channel, create_subdevices),
-            translation_placeholders={"channel_id": channel.channel_id},
             **entity_description_kwargs,
         )
 
