@@ -684,6 +684,137 @@ def test_event_types_are_translated(filename: str) -> None:
         )
 
 
+@pytest.mark.parametrize("key", EVENT_DESCRIPTIONS)
+def test_event_names_channel_by_placeholder(key: str) -> None:
+    """Test an event names its channel exactly if its name has the placeholder.
+
+    Only events with "names_channel" fill {channel_name} or switch to the
+    "_without_channel" translation key.
+    """
+    description = EVENT_DESCRIPTIONS[key]
+    translation_key = description["entity_description_kwargs"]["translation_key"]
+    strings = json.loads(
+        Path("custom_components/abbfreeathome_ci/strings.json").read_text(
+            encoding="utf-8"
+        )
+    )["entity"]["event"]
+
+    assert ("{channel_name}" in strings[translation_key].get("name", "")) == (
+        description.get("names_channel", False)
+    )
+
+
+def _switch_sensor(device: Device, channel_id: str, channel_name: str) -> SwitchSensor:
+    """Build a real switch sensor channel with a name."""
+    return build_channel(
+        SwitchSensor,
+        device,
+        channel_id,
+        channel_name=channel_name,
+        outputs={Pairing.AL_SWITCH_ON_OFF: "0"},
+    )
+
+
+@pytest.mark.parametrize(
+    ("channel_names", "names"),
+    [
+        # A single channel, such as the SysAP default "Rocker", tells nothing
+        # apart.
+        (["Switch Rocker"], ["Switch Switch Event"]),
+        # The device name in front of a channel name is not repeated.
+        (
+            ["Switch Switch Left", "Right"],
+            ["Switch Left Switch Event", "Switch Right Switch Event"],
+        ),
+        # The channel ID tells apart a channel named like its device or like
+        # another channel of the device.
+        (
+            ["Switch", "Right"],
+            ["Switch ch0000 Switch Event", "Switch Right Switch Event"],
+        ),
+        (
+            ["Switch Rocker", "Rocker"],
+            ["Switch ch0000 Switch Event", "Switch ch0001 Switch Event"],
+        ),
+    ],
+)
+async def test_event_names_tell_channels_apart(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+    channel_names: list[str],
+    names: list[str],
+) -> None:
+    """Test events name their channel only on a device with several channels."""
+    device = build_device(SERIAL, display_name="Switch")
+    channels = [
+        _switch_sensor(device, f"ch000{index}", channel_name)
+        for index, channel_name in enumerate(channel_names)
+    ]
+
+    await setup_with_channels(
+        hass, mock_config_entry, mock_free_at_home_settings, channels
+    )
+
+    entity_ids = [
+        entity_registry.async_get_entity_id(
+            EVENT_DOMAIN,
+            DOMAIN,
+            f"{SERIAL}_{channel.channel_id}_EventSwitchSensorOnOff",
+        )
+        for channel in channels
+    ]
+    assert [hass.states.get(entity_id).name for entity_id in entity_ids] == names
+    assert [
+        entity_registry.async_get(entity_id).translation_key for entity_id in entity_ids
+    ] == (
+        ["switch_sensor_without_channel"]
+        if len(channels) == 1
+        else ["switch_sensor"] * len(channels)
+    )
+
+
+async def test_event_names_on_sub_devices(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test events on a sub-device, which is named after its channel, omit it."""
+    entry = MockConfigEntry(
+        version=mock_config_entry.version,
+        minor_version=mock_config_entry.minor_version,
+        domain=DOMAIN,
+        title=mock_config_entry.title,
+        data={**mock_config_entry.data, CONF_CREATE_SUBDEVICES: True},
+        source=mock_config_entry.source,
+        unique_id=mock_config_entry.unique_id,
+    )
+    device = build_device(SERIAL, display_name="Switch")
+    channels = [
+        _switch_sensor(device, "ch0000", "Left switch"),
+        _switch_sensor(device, "ch0001", "Right switch"),
+    ]
+    assert device.is_multi_device
+
+    await setup_with_channels(hass, entry, mock_free_at_home_settings, channels)
+
+    for channel in channels:
+        entity_id = entity_registry.async_get_entity_id(
+            EVENT_DOMAIN,
+            DOMAIN,
+            f"{SERIAL}_{channel.channel_id}_EventSwitchSensorOnOff",
+        )
+        assert hass.states.get(entity_id).name == (
+            f"{channel.channel_name} Switch Event"
+        )
+        assert (
+            entity_registry.async_get(entity_id).translation_key
+            == "switch_sensor_without_channel"
+        )
+
+
 @pytest.mark.parametrize(("value", "position"), [("100", 100), ("0", 0)])
 async def test_event_awning_open_close_echo(
     hass: HomeAssistant,

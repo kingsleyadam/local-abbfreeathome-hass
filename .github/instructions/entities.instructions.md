@@ -52,6 +52,13 @@ applyTo: "custom_components/**/*.py,tests/**/*.py"
   is named after its channel and the translated name applies only on a channel
   named like its device. Mark at most one entity per channel; marked entities
   of one channel share its name.
+  Features that tell the channels of a device apart, the events and the LED
+  switches of sensor units, set `"names_channel": True` in their description.
+  Their translated name has `{channel_name}` in front, filled by
+  `channel_label()`: the channel name without the device name, or the channel
+  ID for a channel named like its device or like another of its channels. On a
+  sub-device and on a device with a single channel, they use the translation
+  key with `_without_channel` appended, which names only the feature.
   Every new `translation_key` needs entries in the JSON files covered by
   `translations.instructions.md`.
 - `unique_id` is `<device_serial>_<channel_id>_<suffix>`, where the suffix is the

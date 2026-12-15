@@ -1,7 +1,9 @@
 """Test ABB-free@home switch."""
 
 from dataclasses import dataclass, field
+import json
 import logging
+from pathlib import Path
 from unittest.mock import MagicMock, call
 
 from abbfreeathome.bin.pairing import Pairing
@@ -661,6 +663,72 @@ async def test_switch_name_on_subdevice(
     )
     assert entity_registry.async_get(entity_id).original_name is None
     assert hass.states.get(entity_id).name == "Test light (ch0000)"
+
+
+@pytest.mark.parametrize(
+    ("channel_names", "names"),
+    [
+        # A single channel, such as the SysAP default "Rocker", tells nothing
+        # apart.
+        (["Switch Rocker"], ["Switch LED"]),
+        (["Switch Switch Left", "Right"], ["Switch Left LED", "Switch Right LED"]),
+    ],
+)
+async def test_switch_led_names_tell_channels_apart(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_free_at_home_settings: MagicMock,
+    entity_registry: er.EntityRegistry,
+    channel_names: list[str],
+    names: list[str],
+) -> None:
+    """Test LED switches name their channel only on a device with several."""
+    case = SWITCH_CASES["SwitchSensorLed"]
+    device = build_device(SERIAL, display_name="Switch")
+    channels = [
+        build_channel(
+            case.channel_class,
+            device,
+            f"ch000{index}",
+            channel_name=channel_name,
+            inputs=case.inputs,
+            outputs=case.outputs,
+            parameters=case.parameters,
+        )
+        for index, channel_name in enumerate(channel_names)
+    ]
+
+    await setup_with_channels(
+        hass, mock_config_entry, mock_free_at_home_settings, channels
+    )
+
+    entity_ids = [
+        entity_registry.async_get_entity_id(
+            SWITCH_DOMAIN, DOMAIN, f"{SERIAL}_{channel.channel_id}_SwitchSensorLed"
+        )
+        for channel in channels
+    ]
+    assert [hass.states.get(entity_id).name for entity_id in entity_ids] == names
+
+
+@pytest.mark.parametrize("key", SWITCH_DESCRIPTIONS)
+def test_switch_names_channel_by_placeholder(key: str) -> None:
+    """Test a switch names its channel exactly if its name has the placeholder.
+
+    Only switches with "names_channel" fill {channel_name} or switch to the
+    "_without_channel" translation key.
+    """
+    description = SWITCH_DESCRIPTIONS[key]
+    translation_key = description["entity_description_kwargs"].get("translation_key")
+    strings = json.loads(
+        Path("custom_components/abbfreeathome_ci/strings.json").read_text(
+            encoding="utf-8"
+        )
+    )["entity"]["switch"]
+
+    assert (
+        "{channel_name}" in strings.get(translation_key, {}).get("name", "")
+    ) == description.get("names_channel", False)
 
 
 def test_switch_translation_key_fallback() -> None:

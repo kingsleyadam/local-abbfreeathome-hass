@@ -16,7 +16,10 @@ applyTo: "custom_components/**/*.json,custom_components/**/services.yaml"
   leaving English, and use the same terms as the existing entries.
 - Entity names live under `entity.<platform>.<translation_key>.name`, matching
   the `translation_key` in the platform's description table. Names may use the
-  `{channel_id}` placeholder. Enum-like values are translated under `state`:
+  `{channel_id}` placeholder. A name with `{channel_name}` in front needs a
+  twin key with `_without_channel` appended whose name is the feature alone,
+  with the same states; `tests/test_translations.py` checks this. Enum-like
+  values are translated under `state`:
   select `options` and enum sensor values under
   `entity.<platform>.<key>.state`, and event types under
   `entity.event.<key>.state_attributes.event_type.state`. Keys are the

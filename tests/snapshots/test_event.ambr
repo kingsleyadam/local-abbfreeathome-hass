@@ -6,7 +6,7 @@
       'event_types': list([
         'requested_brightness',
       ]),
-      'friendly_name': 'Runtime Device Virtual Dimmer Brightness Request (ch0000)',
+      'friendly_name': 'Runtime Device VirtualDimmingActuator ch0000 Virtual Dimmer Brightness Request',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -24,7 +24,7 @@
     'has_entity_name': True,
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Virtual Dimmer Brightness Request (ch0000)',
+    'original_name': 'VirtualDimmingActuator ch0000 Virtual Dimmer Brightness Request',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'virtual_dimming_actuator_brightness',
@@ -45,7 +45,7 @@
         'step_down',
         'stop',
       ]),
-      'friendly_name': 'Runtime Device Virtual Dimmer Dimming Request (ch0000)',
+      'friendly_name': 'Runtime Device VirtualDimmingActuator ch0000 Virtual Dimmer Dimming Request',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -69,7 +69,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Virtual Dimmer Dimming Request (ch0000)',
+    'original_name': 'VirtualDimmingActuator ch0000 Virtual Dimmer Dimming Request',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'virtual_dimming_actuator_dimming',
@@ -85,7 +85,7 @@
         'on',
         'off',
       ]),
-      'friendly_name': 'Runtime Device Virtual Dimmer Switch Request (ch0000)',
+      'friendly_name': 'Runtime Device VirtualDimmingActuator ch0000 Virtual Dimmer Switch Request',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -104,7 +104,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Virtual Dimmer Switch Request (ch0000)',
+    'original_name': 'VirtualDimmingActuator ch0000 Virtual Dimmer Switch Request',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'virtual_dimming_actuator_onoff',
@@ -118,7 +118,7 @@
       'event_types': list([
         'requested_position',
       ]),
-      'friendly_name': 'Runtime Device Requested Position (ch0001)',
+      'friendly_name': 'Runtime Device AtticWindowActuator ch0001 Requested Position',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -136,7 +136,7 @@
     'has_entity_name': True,
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Requested Position (ch0001)',
+    'original_name': 'AtticWindowActuator ch0001 Requested Position',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'cover_actuator_requested_position',
@@ -150,7 +150,7 @@
       'event_types': list([
         'requested_position',
       ]),
-      'friendly_name': 'Runtime Device Requested Position (ch0002)',
+      'friendly_name': 'Runtime Device AwningActuator ch0002 Requested Position',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -168,7 +168,7 @@
     'has_entity_name': True,
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Requested Position (ch0002)',
+    'original_name': 'AwningActuator ch0002 Requested Position',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'cover_actuator_requested_position',
@@ -182,7 +182,7 @@
       'event_types': list([
         'requested_position',
       ]),
-      'friendly_name': 'Runtime Device Requested Position (ch0003)',
+      'friendly_name': 'Runtime Device BlindActuator ch0003 Requested Position',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -200,7 +200,7 @@
     'has_entity_name': True,
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Requested Position (ch0003)',
+    'original_name': 'BlindActuator ch0003 Requested Position',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'cover_actuator_requested_position',
@@ -214,7 +214,7 @@
       'event_types': list([
         'requested_position',
       ]),
-      'friendly_name': 'Runtime Device Requested Position (ch0004)',
+      'friendly_name': 'Runtime Device ShutterActuator ch0004 Requested Position',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -232,7 +232,7 @@
     'has_entity_name': True,
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Requested Position (ch0004)',
+    'original_name': 'ShutterActuator ch0004 Requested Position',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'cover_actuator_requested_position',
@@ -251,7 +251,7 @@
         'move_up',
         'move_down',
       ]),
-      'friendly_name': 'Runtime Device Blind Event (ch0005)',
+      'friendly_name': 'Runtime Device BlindSensor ch0005 Blind Event',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -273,7 +273,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Blind Event (ch0005)',
+    'original_name': 'BlindSensor ch0005 Blind Event',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'blind_sensor',
@@ -329,7 +329,7 @@
         'longpress_down',
         'longpress_down_release',
       ]),
-      'friendly_name': 'Runtime Device Dimming Event (ch0007)',
+      'friendly_name': 'Runtime Device DimmingSensor ch0007 Dimming Event',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -353,7 +353,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Dimming Event (ch0007)',
+    'original_name': 'DimmingSensor ch0007 Dimming Event',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'dimming_sensor',
@@ -370,7 +370,7 @@
         'off',
         'on',
       ]),
-      'friendly_name': 'Runtime Device Force Event (ch0008)',
+      'friendly_name': 'Runtime Device ForceOnOffSensor ch0008 Force Event',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -390,7 +390,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Force Event (ch0008)',
+    'original_name': 'ForceOnOffSensor ch0008 Force Event',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'force_on_off_sensor',
@@ -407,7 +407,7 @@
         'off',
         'on',
       ]),
-      'friendly_name': 'Runtime Device Timed Pulse Event (ch0009)',
+      'friendly_name': 'Runtime Device StaircaseLightSensor ch0009 Timed Pulse Event',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -427,7 +427,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Timed Pulse Event (ch0009)',
+    'original_name': 'StaircaseLightSensor ch0009 Timed Pulse Event',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'staircase_light_sensor',
@@ -444,7 +444,7 @@
         'off',
         'on',
       ]),
-      'friendly_name': 'Runtime Device Switch Event (ch000a)',
+      'friendly_name': 'Runtime Device SwitchSensor ch000a Switch Event',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -464,7 +464,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Switch Event (ch000a)',
+    'original_name': 'SwitchSensor ch000a Switch Event',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'switch_sensor',
@@ -480,7 +480,7 @@
         'on',
         'off',
       ]),
-      'friendly_name': 'Runtime Device Virtual RTC Event Eco Mode (ch000b)',
+      'friendly_name': 'Runtime Device VirtualRoomTemperatureController ch000b Virtual RTC Event Eco Mode',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -499,7 +499,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Virtual RTC Event Eco Mode (ch000b)',
+    'original_name': 'VirtualRoomTemperatureController ch000b Virtual RTC Event Eco Mode',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'virtual_room_temperature_controller_ecoonoff',
@@ -515,7 +515,7 @@
         'on',
         'off',
       ]),
-      'friendly_name': 'Runtime Device Virtual RTC Event (ch000b)',
+      'friendly_name': 'Runtime Device VirtualRoomTemperatureController ch000b Virtual RTC Event',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -534,7 +534,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Virtual RTC Event (ch000b)',
+    'original_name': 'VirtualRoomTemperatureController ch000b Virtual RTC Event',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'virtual_room_temperature_controller_onoff',
@@ -548,7 +548,7 @@
       'event_types': list([
         'requested_target_temperature',
       ]),
-      'friendly_name': 'Runtime Device Virtual RTC Event Target Temperature (ch000b)',
+      'friendly_name': 'Runtime Device VirtualRoomTemperatureController ch000b Virtual RTC Event Target Temperature',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -566,7 +566,7 @@
     'has_entity_name': True,
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Virtual RTC Event Target Temperature (ch000b)',
+    'original_name': 'VirtualRoomTemperatureController ch000b Virtual RTC Event Target Temperature',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'virtual_room_temperature_controller_target_temperature',
@@ -582,7 +582,7 @@
         'on',
         'off',
       ]),
-      'friendly_name': 'Runtime Device Virtual Switch Event (ch000c)',
+      'friendly_name': 'Runtime Device VirtualSwitchActuator ch000c Virtual Switch Event',
     }),
     'capabilities': dict({
       'event_types': list([
@@ -601,7 +601,7 @@
     'has_entity_name': True,
     'original_device_class': <EventDeviceClass.BUTTON: 'button'>,
     'original_icon': None,
-    'original_name': 'Virtual Switch Event (ch000c)',
+    'original_name': 'VirtualSwitchActuator ch000c Virtual Switch Event',
     'state': 'unknown',
     'supported_features': 0,
     'translation_key': 'virtual_switch_actuator_onoff',

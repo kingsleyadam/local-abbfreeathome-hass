@@ -92,6 +92,32 @@ def test_translations_have_the_same_keys(strings, name) -> None:
     assert set(_flatten(_load(name))) == set(_flatten(strings))
 
 
+@pytest.mark.parametrize("name", ["strings.json", *TRANSLATIONS])
+def test_channel_names_have_a_name_without_channel(name) -> None:
+    """Test every entity name with the channel name has a twin without it.
+
+    An entity that names its channel in front of its feature uses the
+    translation key with "_without_channel" appended where it needs no channel
+    name. That name is the feature alone, with the same states.
+    """
+    for translations in _load(name)["entity"].values():
+        with_channel = {
+            key
+            for key, translation in translations.items()
+            if "{channel_name}" in translation.get("name", "")
+        }
+        assert {
+            key.removesuffix("_without_channel")
+            for key in translations
+            if key.endswith("_without_channel")
+        } == with_channel
+        for key in with_channel:
+            translation = translations[key]
+            assert translations[f"{key}_without_channel"] == translation | {
+                "name": translation["name"].removeprefix("{channel_name} ")
+            }
+
+
 @pytest.mark.parametrize("name", TRANSLATIONS)
 def test_translations_have_no_references(name) -> None:
     """Test translation files contain text, not [%key:...%] references.
