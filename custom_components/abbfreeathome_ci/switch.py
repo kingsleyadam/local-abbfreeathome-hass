@@ -42,6 +42,7 @@ from .entity import (
     async_setup_platform_entities,
     channel_entity_name,
     channel_label,
+    with_channel_name,
 )
 from .helpers import AnyDeviceInfo, async_get_sub_device_info
 
@@ -219,22 +220,14 @@ class FreeAtHomeSwitchEntity(FreeAtHomeEntity, SwitchEntity):
         self._sysap_serial_number = sysap_serial_number
         self._create_subdevices = create_subdevices
 
-        label = channel_label(channel, create_subdevices)
-        if names_channel and label is None:
-            entity_description_kwargs = {
-                **entity_description_kwargs,
-                "translation_key": (
-                    f"{entity_description_kwargs['translation_key']}_without_channel"
-                ),
-            }
+        if names_channel:
+            entity_description_kwargs = with_channel_name(
+                entity_description_kwargs, channel_label(channel, create_subdevices)
+            )
 
         self.entity_description = SwitchEntityDescription(
             has_entity_name=True,
             name=channel_entity_name(channel, create_subdevices),
-            translation_placeholders={
-                "channel_id": channel.channel_id,
-                "channel_name": label or "",
-            },
             **entity_description_kwargs,
         )
 

@@ -7,6 +7,7 @@ not checked. hassfest only validates the format of the files.
 import ast
 import json
 from pathlib import Path
+from string import Formatter
 
 import pytest
 
@@ -116,6 +117,24 @@ def test_channel_names_have_a_name_without_channel(name) -> None:
             assert translations[f"{key}_without_channel"] == translation | {
                 "name": translation["name"].removeprefix("{channel_name} ")
             }
+
+
+@pytest.mark.parametrize("name", ["strings.json", *TRANSLATIONS])
+def test_entity_names_use_only_the_channel_name_placeholder(name) -> None:
+    """Test entity names use no placeholder other than {channel_name}.
+
+    The entities pass no other placeholder, and outside stable releases Home
+    Assistant raises on a name with a placeholder it does not get.
+    """
+    placeholders = {
+        field
+        for translations in _load(name)["entity"].values()
+        for translation in translations.values()
+        for _, field, _, _ in Formatter().parse(translation.get("name", ""))
+        if field is not None
+    }
+
+    assert placeholders == {"channel_name"}
 
 
 @pytest.mark.parametrize("name", TRANSLATIONS)

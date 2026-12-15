@@ -39,10 +39,9 @@ applyTo: "custom_components/**/*.py,tests/**/*.py"
   exception is virtual channels whose state the library updates locally (see
   `FreeAtHomeLightEntity` for `VirtualDimmingActuator`).
 - Entity names use `has_entity_name=True` with
-  `name=channel_entity_name(channel, create_subdevices)` from `entity.py` and
-  `translation_placeholders={"channel_id": channel.channel_id}`. Home Assistant
-  shows the device name in front, so `channel_entity_name()` removes it from the
-  start of the channel name; a channel named like its device gets no name of
+  `name=channel_entity_name(channel, create_subdevices)` from `entity.py`. Home
+  Assistant shows the device name in front, so `channel_entity_name()` removes
+  it from the start of the channel name; a channel named like its device gets no name of
   its own (`None`). On a sub-device, which is named after its channel, every
   entity gets `None`. When an entity is a secondary feature of the channel, set a
   `translation_key`; the translated name then replaces the channel name. A
@@ -59,6 +58,8 @@ applyTo: "custom_components/**/*.py,tests/**/*.py"
   ID for a channel named like its device or like another of its channels. On a
   sub-device and on a device with a single channel, they use the translation
   key with `_without_channel` appended, which names only the feature.
+  `with_channel_name()` picks the key and fills the placeholder; the
+  forced-position selects pass it `channel_entity_name()` instead.
   Every new `translation_key` needs entries in the JSON files covered by
   `translations.instructions.md`.
 - `unique_id` is `<device_serial>_<channel_id>_<suffix>`, where the suffix is the
